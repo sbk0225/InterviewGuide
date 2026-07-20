@@ -142,7 +142,7 @@ app:
       qianfan:
         base-url: https://qianfan.baidubce.com/v2/coding
         api-key: ${PROVIDER_QIANFAN_API_KEY}
-        model: deepseek-v4-flash
+        model: deepseek-v4-pro
         supports-embedding: false
     advisors:
       enabled: ${APP_AI_ADVISORS_ENABLED:true}

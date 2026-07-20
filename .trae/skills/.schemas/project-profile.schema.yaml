@@ -1,0 +1,393 @@
+# =============================================================================
+# project-profile.schema.yaml  (V2.1)
+#
+# 项目画像 schema：所有 SDD 配置文件与 context 骨架的唯一动态数据源。
+# 字段集已根据"现役 skill / 模板真值表"精简到最小可用集（2026-05 重审 v2）。
+#
+# 用法：
+#   - ai-sdd-init 按本 schema 与用户对话生成 project-profile.yaml
+#   - 修改 project-profile.yaml 后运行 aispec update / ai-sdd-update 刷新派生文件
+#
+# 字段标注：
+#   [required]  必填
+#   [optional]  可选；不提供时使用默认值
+#   [derived]   render.py 在加载时自动派生，无需在 profile 中填写
+#               （但可在 profile 中显式覆盖）
+#
+# 字段后的「→ ...」表示该字段被哪些 skill / 模板读取。未标注 → 表示仅人类可读。
+# =============================================================================
+#
+# === schema-changelog BEGIN ===
+# ai-sdd-update Phase 3.4 必读。每次修改本 schema 时：
+#   1. 递增 version（如 2.1-002）
+#   2. 设置 prompt_profile：true = 本版本 update 必须提示用户检查/调整 profile；false/缺省 = 仅告知变更
+#   3. prompt_profile: true 时必填 profile_adjust_hint（原样展示给用户，Agent 不得推理是否需改）
+#   4. changes[] 只写 affects / summary（变更清单，供展示）
+#   5. 保留 BEGIN/END 标记行
+#
+# version: "2.1-002"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   repositories[].type 新增 fullstack：检查各仓库是否应改为 fullstack；
+#   若改，补 frontend_type（h5|pc）、center_types，并删除 center_type。
+#   若曾手写 scopes:，对照新派生规则核对。
+# changes:
+#   - affects: repositories[].type
+#     summary: 枚举新增 fullstack
+#   - affects: repositories[].frontend_type, repositories[].center_types
+#     summary: 仅 type=fullstack 时填写
+#   - affects: scopes
+#     summary: 澄清 fullstack 的 scope 派生规则
+#
+# version: "2.1-003"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   repositories[].type 现支持五种类型；本次 schema 新增 fullstack 与 components 两类及相关字段规则。
+#   请对照检查并修改本机 project-profile.yaml 中的仓库配置，确认无误后再继续 ai-sdd-update。
+#
+#   【fullstack 全栈仓库】同一目录同时含多层后端（BSV/PSV）与前端代码时使用：
+#   - type 改为 fullstack；填写 frontend_type（h5|pc）与 center_types（至少 1 项 BSV/PSV）
+#   - 勿再使用 backend 专用的 center_type
+#   - scope 派生：同时进入 backend 与 frontend-{type}
+#
+#   【components 共享组件库】可被多仓库构建期直接引用（import/包）、无需 CSF/HTTP 时使用：
+#   - type 改为 components；用 role 描述组件库能力
+#   - 勿填写 center_type / center_types / frontend_type
+#   - scope 派生：独立 components scope
+#
+#   若 profile 中曾手写 scopes:，请对照上述派生规则核对。
+# changes:
+#   - affects: repositories[].type
+#     summary: 枚举新增 fullstack、components（共五种类型）
+#   - affects: repositories[].frontend_type, repositories[].center_types
+#     summary: 仅 type=fullstack 时填写
+#   - affects: repositories[].role
+#     summary: type=components 时用 role 描述组件库能力
+#   - affects: scopes
+#     summary: fullstack → backend + frontend-{type}；components → 独立 components scope
+#
+# version: "2.1-004"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   tools 新增 context_search_mcp.available，默认 true。
+#   默认会在启用的 MCP 客户端配置中渲染 aispec context 搜索 MCP（stdio: aispec mcp start，不固化 --workspace）。
+#   若某工作区暂不希望 MCP 客户端自动拉起 aispec Context Search MCP 服务，请显式设置：
+#   tools.context_search_mcp.available: false
+# changes:
+#   - affects: tools.context_search_mcp.available
+#     summary: 新增 AISpec Context Search MCP 发布开关，默认启用
+#
+# version: "2.1-005"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   tools.gitnexus 新增 mode 字段，控制 GitNexus MCP 的服务模式：
+#     - 默认 stdio（保持现有行为，零侵入）
+#     - http 模式：Streamable HTTP MCP，需填 url 或 host+port+path，可选 auth_token
+#   ai-archive-change 在 http 模式下不再执行 npx gitnexus analyze，改为在归档总结中提示用户
+#   在 MCP server 侧触发 analyze。若工作区使用远程 GitNexus MCP server，必须显式配置 mode: http。
+#   现有 profile 无 mode 字段视为 stdio 模式，无需改动。
+# changes:
+#   - affects: tools.gitnexus
+#     summary: 新增 mode 字段（stdio|http）+ http 模式专属字段 url/host/port/path/auth_token
+#
+# version: "2.1-006"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   tools.context_search_mcp 新增 mode 字段，控制 AISpec Context Search MCP 的服务模式：
+#     - 默认 stdio（客户端按需拉起 aispec mcp start；由 CWD 向上发现 .ai-sdd/context）
+#     - http 模式：Streamable HTTP MCP，需先常驻启动 aispec mcp start --transport http，
+#       并填 url 或 host+port+path，可选 auth_token
+#   现有 profile 无 mode 字段视为 stdio 模式，无需改动。
+# changes:
+#   - affects: tools.context_search_mcp
+#     summary: 新增 mode 字段（stdio|http）+ http 模式专属字段 url/host/port/path/auth_token
+#
+# version: "2.1-007"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   fullstack 仓库前后端框架分离 + 删除顶层 frontend 节 + framework/language 枚举简化。
+#
+#   【fullstack 仓库】前后端框架原本混在 repositories[].framework，现拆分：
+#   - repositories[].framework 保留，仅表示后端框架（CSF | Task）
+#   - 新增 repositories[].frontend_framework：前端框架（Vue | JSP+jQuery | React）
+#   - 新增 repositories[].frontend_source_root：前端源码根目录（如 crmbjnew/web-crm/src/main/webapp/）
+#   - 前端语言由 render 按 frontend_framework 推导（JSP+jQuery->java，Vue/React->javascript），无需填写
+#
+#   【删除顶层 frontend 节】frontend.h5 / frontend.pc 整节删除：
+#   - 纯前端仓库的前端框架已在 repositories[].framework，无需重复
+#   - fullstack 仓库的前端框架改用 repositories[].frontend_framework
+#   - 源码根目录：纯前端仓库默认 {path}/src/，fullstack 用 repositories[].frontend_source_root
+#
+#   【framework 枚举简化】
+#   - 后端：CSF | Task（原 "CSF（统一服务框架）" 等长名简化为 CSF；Task 用 backend + center_type:BSV + role 说明）
+#   - 前端：Vue | JSP+jQuery | React
+#
+#   请检查并修改本机 project-profile.yaml：
+#   1. fullstack 仓库：补 frontend_framework + frontend_source_root，framework 简化为 CSF/Task
+#   2. 删除顶层 frontend: 节
+#   3. 所有仓库 framework 值简化为枚举值
+# changes:
+#   - affects: repositories[].frontend_framework
+#     summary: 新增 fullstack 专用前端框架字段
+#   - affects: repositories[].frontend_source_root
+#     summary: 新增 fullstack 专用前端源码根目录字段
+#   - affects: frontend (顶层节)
+#     summary: 删除 frontend.h5/frontend.pc 整节
+#   - affects: repositories[].framework
+#     summary: 枚举简化为 CSF | Task（后端）/ Vue | JSP+jQuery | React（前端）
+#
+# version: "2.1-008"
+# prompt_profile: true
+# profile_adjust_hint: |
+#   repositories[].framework 后端枚举细化 + 前端枚举扩充。
+#
+#   【后端 framework 枚举细化】原 CSF | Task 细化为 5 种，按「通讯协议/框架」组合：
+#   - CSF/AppFrame     CSF 协议 + AppFrame 框架
+#   - CSF/SpringBoot   CSF 协议 + SpringBoot 框架
+#   - HTTP/AppFrame    HTTP 协议 + AppFrame 框架
+#   - HTTP/SpringBoot  HTTP 协议 + SpringBoot 框架
+#   - Task             后台进程（纯调度，用 backend + center_type:BSV + role 说明）
+#
+#   【前端 framework 枚举扩充】原 Vue | JSP+jQuery | React 扩充为 5 种：
+#   - Vue
+#   - React
+#   - JSP+jQuery
+#   - Tapestry+jQuery
+#   - WADE（亚信私有前端框架）
+#
+#   请检查并修改本机 project-profile.yaml：
+#   1. 后端仓库 framework 改为 5 种枚举之一（如原 CSF -> CSF/AppFrame 或 CSF/SpringBoot）
+#   2. 前端仓库 framework 改为 5 种枚举之一（如原 Vue 保持 Vue；原 JSP+jQuery 保持 JSP+jQuery）
+#   3. fullstack 仓库的 frontend_framework 同步扩充为 5 种前端枚举之一
+# changes:
+#   - affects: repositories[].framework
+#     summary: 后端枚举细化为 CSF/AppFrame | CSF/SpringBoot | HTTP/AppFrame | HTTP/SpringBoot | Task
+#   - affects: repositories[].frontend_framework
+#     summary: 前端枚举扩充为 Vue | React | JSP+jQuery | Tapestry+jQuery | WADE
+# === schema-changelog END ===
+#
+
+# 当前 schema 版本号。profile 中应填写 "2.1"；render.py 对未知版本仅 WARN 并继续渲染。
+# 字段路径增删由 ai-sdd-update Phase 3.1–3.3 发现；注释/枚举/填写规则等非结构变更见文件头
+# schema-changelog（prompt_profile: true 时 update 必须提示用户，见 profile_adjust_hint）。
+schema_version: "2.1"
+schema_changelog_ack: ""            # [optional] 已确认的 schema-changelog version；与文件头 version 一致后不再提示
+
+# -----------------------------------------------------------------------------
+# SDD 工作流配置
+# -----------------------------------------------------------------------------
+sdd:
+  design-mode: direct    # [required] direct | playbook → ai-design/tasks/apply-change
+
+# -----------------------------------------------------------------------------
+# 项目基本信息
+# -----------------------------------------------------------------------------
+project:
+  name: "my-project"              # [required] 项目英文短名（字母/数字/-）
+  display_name: "我的项目"         # [required] → CLAUDE.md 标题 / PROJECT_DISPLAY_NAME
+  description: "项目一句话描述"     # [required] → openspec/config.yaml context 字段
+
+# -----------------------------------------------------------------------------
+# 仓库列表（多仓库工作区）
+# centers 信息（type / role）合并进每条 repository（V2.1 起取消 backend_centers）
+# -----------------------------------------------------------------------------
+repositories:
+  - name: "repo-name"               # [required] → AGENTS/CLAUDE 表格、GitNexus repo 名
+    path: "repo-name"               # [required] → 工作区相对路径
+    type: "backend"                 # [required] backend | frontend-h5 | frontend-pc | fullstack | components
+    language: "java"                # [required] java | javascript | python
+                                    #   后端仓库：java（亚信后端均为 Java）
+                                    #   前端仓库：javascript（Vue/jQuery/React）/ java（JSP）
+                                    #   fullstack：后端语言（前端语言由 frontend_framework 推导）
+    framework: "CSF/AppFrame"        # [required] 枚举（V2.1-008 细化）：
+                                    #   后端（按 通讯协议/框架 组合）：
+                                    #     CSF/AppFrame | CSF/SpringBoot | HTTP/AppFrame | HTTP/SpringBoot | Task
+                                    #     （Task = 后台进程，用 backend + center_type:BSV + role 说明）
+                                    #   前端：Vue | React | JSP+jQuery | Tapestry+jQuery | WADE
+                                    #   components：复用后端或前端枚举（按实际组件库性质）
+                                    #   fullstack：后端框架（5 种后端枚举之一）；前端框架见 frontend_framework
+                                    # -> AGENTS/CLAUDE 表格（render 内推导短标签；旧长名兼容）
+    display_name: "客户中心"         # [optional] 中文显示名；缺省取 name
+    gitnexus_index: "repo-name"     # [optional] → GitNexus repo 参数；缺省取 name
+
+    # ---- 仅 type=backend 时填写 ----
+    center_type: "BSV"              # [optional, only backend] BSV | PSV
+                                    # → BACKEND_TASKS_PHASE_TEMPLATE 派生
+                                    #   BSV：业务服务中心  PSV：页面服务中心                                    #   纯后台进程仓库用 BSV + framework:Task + role 说明    role: ""                        # [optional] 人类可读；backend 描述中心能力，components 描述组件库能力
+
+    # type=components 时：复用 role 描述组件库能力；不得填写 center_type / center_types / frontend_type
+    # type=components 示例见 ai-sdd-init §3.5（另起一条 repositories 项，勿与 backend 字段混写）
+
+    # ---- 仅 type=fullstack 时填写（不与 backend 的 center_type/role 混用） ----
+    frontend_type: "h5"             # [optional, only fullstack] h5 | pc
+                                    # 有此字段 → derive_scopes 同时加入 backend + frontend-{type} scope
+                                    # 无此字段 -> 只加入 backend scope（纯多层后端仓库）
+    frontend_framework: "Vue"       # [optional, only fullstack] 前端框架枚举（V2.1-008 扩充）：
+                                    #   Vue | React | JSP+jQuery | Tapestry+jQuery | WADE（亚信私有前端框架）
+                                    # 前端语言由 render 推导：JSP+jQuery/Tapestry+jQuery->java，Vue/React/WADE->javascript
+                                    # -> AGENTS/CLAUDE 表格 fullstack 行展示前后端框架
+                                    # -> ai-design-change 段6 前端技术栈说明
+    frontend_source_root: "repo/web/"  # [optional, only fullstack] 前端源码根目录（工作区相对路径）
+                                    # -> ai-design-change 段6 前端源码定位
+    center_types:                   # [optional, only fullstack] 至少 1 项；与 frontend_type 合计 ≥ 2 种成分
+      - type: "PSV"                 # BSV | PSV
+        role: "页面服务层，承接前端受理请求"
+      - type: "BSV"
+        role: "业务服务层，管理核心业务数据"
+
+# -----------------------------------------------------------------------------
+# 架构信息
+# -----------------------------------------------------------------------------
+architecture:
+  backend_layers:                   # [optional, recommended] 推荐 8 层，见下方示例；不填时 skill 直接读 profile 原始值（无运行时注入）
+    - name: "业务服务层-数据库层"
+      alias: "BSV-DDL/DML"
+      kind: "db"
+    - name: "业务服务层-实体层"
+      alias: "BSV-BO/IValues"
+      kind: "entity"
+    - name: "业务服务层-数据访问层"
+      alias: "BSV-DAO"
+      kind: "dao"
+    - name: "业务服务层-业务服务层"
+      alias: "BSV-ServiceImpl"
+      kind: "service"
+    - name: "业务服务层-对外接口层"
+      alias: "BSV-CSF/adapter"
+      kind: "gateway"
+    - name: "页面服务层-业务服务层"
+      alias: "PSV-ServiceImpl"
+      kind: "service"
+    - name: "页面服务层-对外接口层"
+      alias: "PSV-CSF/adapter"
+      kind: "gateway"
+    - name: "后台进程层-组件模块"
+      alias: "BSV-Task/ET"
+      kind: "task"
+
+  build_tool: "maven"               # [optional] 人类可读
+  test_framework: "JUnit"           # [optional] 人类可读
+
+# -----------------------------------------------------------------------------
+# Scope（proposal/design/tasks/apply 阶段按 scope 路由）
+#
+# [derived] V2.1 起 scopes 默认由 repositories[].type 自动派生：
+#   - 存在 type=backend     → 派生 backend     scope（含所有 type=backend repo）
+#   - 存在 type=frontend-h5 → 派生 frontend-h5 scope（含所有 frontend-h5 repo）
+#   - 存在 type=frontend-pc → 派生 frontend-pc scope（含所有 frontend-pc repo）
+#   - 存在 type=components  → 派生 components  scope（含所有 type=components repo）
+#   - 存在 type=fullstack 且有 frontend_type → 同时派生进 backend scope 和
+#     frontend-{frontend_type} scope
+#   - 存在 type=fullstack 且无 frontend_type → 只派生进 backend scope
+#   （fullstack 不是独立 scope 名，派生进已有 scope；components 是独立 scope 名）
+#   （center_types 不影响 scope 分配）
+#   （components 通过构建期依赖被引用，非 CSF/HTTP 远程调用）
+#
+# 仅当需要自定义 scope_label / description / 拆分子 scope 时才在 profile 中显式
+# 声明 scopes:；显式声明会完全覆盖派生结果（不合并）。
+# -----------------------------------------------------------------------------
+# scopes: []  # 默认派生，无需声明
+
+# -----------------------------------------------------------------------------
+# 工具：MCP 服务 + MCP 客户端开关
+# -----------------------------------------------------------------------------
+tools:
+  context_search_mcp:              # [optional] AISpec Context Search MCP
+    available: true                # [optional, default true] → render.py 决定是否注入 aispec MCP server
+                                   # init 后未构建 context graph 时仍可注册；工具调用会返回 context-index fallback 与 build 提示
+    mode: "stdio"                  # [optional, default stdio] stdio | http（V2.1-006）
+                                   #   - stdio: 客户端按需拉起 aispec mcp start（默认；不固化 --workspace，由 CWD 发现工作区）
+                                   #   - http:  Streamable HTTP MCP；需先常驻启动
+                                   #            aispec mcp start --transport http [--host] [--port] [--path] [--auth-token]
+                                   #            并配合 url 或 host+port+path；可选 auth_token
+    url: ""                        # [optional, only http] http 模式 MCP endpoint（http://host:port/mcp）。
+                                   # 留空时由 render 用 host+port+path 自动拼装。
+    host: "127.0.0.1"              # [optional, only http] HTTP 绑定地址；默认 127.0.0.1（loopback）。
+                                   # 非 loopback（0.0.0.0/外网）必须配置 auth_token。
+    port: 7789                     # [optional, only http] HTTP 监听端口；默认 7789（与 aispec mcp start --transport http 一致）。
+    path: "/mcp"                   # [optional, only http] Streamable HTTP 路径；默认 /mcp。
+    auth_token: ""                 # [optional, only http] Bearer token；与 AISPEC_MCP_AUTH_TOKEN 同效。
+                                   # 非 loopback 绑定时必填；不填则 server 拒绝启动。
+
+  api_registry_mcp:                 # [optional] API Registry MCP（CAMP）
+    endpoint: ""                    # [optional] HTTP MCP endpoint；非空即视为启用，空字符串视为禁用
+                                    # → render.py 决定是否注入 api-registry server
+
+  gitnexus:                         # [required] GitNexus MCP 配置
+    available: true                 # [required] → render.py 决定是否注入 gitnexus server
+    mode: "stdio"                   # [optional, default stdio] stdio | http（V2.1-005）
+                                    #   - stdio: 本地进程拉起 gitnexus mcp（默认）
+                                    #   - http:   Streamable HTTP MCP（npx gitnexus mcp --http --port <port>）
+                                    #             需配合 url/port/auth_token 之一；ai-archive-change 在 http 模式下
+                                    #             不执行 npx gitnexus analyze，改为提示用户在 MCP server 侧触发
+    url: ""                         # [optional, only http] http 模式 MCP endpoint（http://host:port/mcp）。
+                                    # 留空时由 render 用 host+port+path 自动拼装。
+    host: "127.0.0.1"               # [optional, only http] HTTP 绑定地址；默认 127.0.0.1（loopback）。
+                                    # 非 loopback（0.0.0.0/外网）必须配置 auth_token。
+    port: 3000                      # [optional, only http] HTTP 监听端口；默认 3000。
+    path: "/mcp"                    # [optional, only http] Streamable HTTP 路径；默认 /mcp。
+    auth_token: ""                  # [optional, only http] Bearer token；与 GITNEXUS_MCP_AUTH_TOKEN 同效。
+                                    # 非 loopback 绑定时必填；不填则 server 拒绝启动。
+
+  mcp_clients:                      # [required] → 决定生成哪些 MCP 配置文件
+    copilot: false                   # → .vscode/mcp.json（V2.1 起删除 vscode 别名，统一用 copilot）
+    cursor: false                    # → .cursor/mcp.json
+    qoder: true                     # → .mcp.json（与 Claude Code 共享）
+    claude: false                    # → .mcp.json（与 Qoder 共享）
+    opencode: false                  # → opencode.json
+    trae: true                      # → .trae/mcp.json（Trae 不支持 type 字段；CLI 自动执行不可用）
+
+  custom_mcp: []                    # [optional] 自定义 MCP 列表（保留扩展位）。
+                                    # 每项必须为 dict，至少含 name（标识）+ transport 字段：
+                                    #   - HTTP/SSE 远端：含 type (http|sse) + url (endpoint)
+                                    #   - stdio 本地：   含 type (stdio) + command + args (list[str])
+                                    # 可选 enabled (bool, 缺省 true)；其他字段原样透传到对应 mcp.json。
+                                    # 命名参考：cursor / vscode / qoder(.mcp.json) / opencode(opencode.json)
+                                    # 的 mcpServers.servers 字段，与上方 api_registry_mcp / gitnexus 同级。
+                                    # 由 aispec check 校验；render 阶段按 client 分发（参见 .templates/config/mcp/）。
+
+# -----------------------------------------------------------------------------
+# 前端配置（V2.1-007 起删除）
+#
+# 原 frontend.h5 / frontend.pc 节已删除：
+#   - 纯前端仓库的前端框架已在 repositories[].framework
+#   - fullstack 仓库的前端框架改用 repositories[].frontend_framework + frontend_source_root
+#   - 前端语言由 render 按 framework 推导（JSP+jQuery->java，Vue/React->javascript）
+# 旧 profile 中的 frontend: 节由 ai-sdd-update Phase 3.3 提示废弃删除。
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# 路径配置（→ ai-tasks-change / ai-apply-change / ai-create-e2e / ai-verify-change）
+#
+# [recommended-explicit] 强烈建议在 profile 中显式写出，否则 skill 在会话中直接
+# 读取 project-profile.yaml 时拿到空值——render.py 的 DEFAULT_PATHS 仅在渲染
+# 模板时生效，不会改写 profile 文件本身。
+#
+# {change-name} / {repo} 为运行时占位符，由 skill 在执行时替换。
+# -----------------------------------------------------------------------------
+paths:
+  ddl_directory:          ".ai-sdd/artifacts/changes/{change-name}/sql/"
+  db_config_location:     ".ai-sdd/artifacts/changes/{change-name}/db/"
+  e2e_directory:          ".ai-sdd/artifacts/changes/{change-name}/e2e/"
+  test_source_directory:  ".ai-sdd/artifacts/changes/{change-name}/test-sources/{repo}/"
+  test_cases_directory:   ".ai-sdd/artifacts/changes/{change-name}/test-cases/{repo}/"
+  test_data_directory:    ".ai-sdd/artifacts/changes/{change-name}/test-data/{repo}/"
+  test_runner_directory:  ".ai-sdd/artifacts/changes/{change-name}/runners/{repo}/"
+  test_report_directory:  ".ai-sdd/artifacts/changes/{change-name}/reports/{repo}/"
+
+# -----------------------------------------------------------------------------
+# 上下文路径覆盖（→ code-api-discover / code-table-discover /
+#                  context-harvest / context-gitcommit）
+# -----------------------------------------------------------------------------
+context_overrides:
+  api_catalog_path: ""                            # [optional] 已有 API 目录在 .ai-sdd/context/ 下的相对路径
+  api_drilldown_paths:                            # [optional] API 下钻文档根目录列表
+    - "system/api-drilldown/"
+
+# -----------------------------------------------------------------------------
+# 数据库（人类可读 + 部分检查项）
+# -----------------------------------------------------------------------------
+database:
+  type: "oracle"                    # [optional] oracle | mysql | postgresql | ...
+  charset: "UTF-8"                  # [optional]
+  version: ""                       # [optional]

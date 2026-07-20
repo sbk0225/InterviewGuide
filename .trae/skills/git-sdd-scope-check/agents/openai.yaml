@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Scope Check"
+  short_description: "Audit SDD branch paths and Git governance risks"
+  default_prompt: "Use $git-sdd-scope-check to audit the current branch before opening a PR."

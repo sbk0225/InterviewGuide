@@ -1,0 +1,620 @@
+{
+  "graphSchemaVersion": 2,
+  "builtAt": "2026-07-20T08:18:59.951Z",
+  "workspaceDir": "D:\\SSM\\repository\\InterviewGuide",
+  "fileCount": 56,
+  "sourceAssetCount": 57,
+  "chunkCount": 405,
+  "nodeCount": 691,
+  "edgeCount": 3177,
+  "nodeTypeCounts": {
+    "directory": 21,
+    "file": 57,
+    "chunk": 405,
+    "entity": 208
+  },
+  "edgeTypeCounts": {
+    "CONTAINS": 482,
+    "INDEXES": 37,
+    "GUIDES": 12,
+    "REFERENCES": 31,
+    "MENTIONS": 553,
+    "CO_APPLICABLE": 1457,
+    "TRIGGER_OVERLAP": 605
+  },
+  "hasVectors": false,
+  "vectorDim": 0,
+  "vectorEngine": "none",
+  "embeddingModel": "text-embedding-3-small",
+  "llmEnhanced": false,
+  "llmModel": null,
+  "fileMtimes": {
+    "business/业务流程描述（business-process）.md": 1784274925396.594,
+    "business/业务规则与核验体系（business-rules）.md": 1784274925402.2522,
+    "business/领域术语与业务对象（domain-glossary）.md": 1784274925407.8306,
+    "changes/change-001/README.md": 1784274925810.8782,
+    "context-index.yaml": 1784274925390.9768,
+    "data/数据归属与主数据源（data-ownership）.md": 1784274925411.866,
+    "data/枚举值字典（enum-dictionary）.md": 1784274925416.9756,
+    "data/核心数据模型（data-model）/README.md": 1784274925797.7834,
+    "data/核心数据模型（data-model）/概览与实体关系（summary）.md": 1784274925804.75,
+    "engineering/BFF页面服务层编码指南（bff-coding-guide）.md": 1784274925422.1333,
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/README.md": 1784274925713.0881,
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/分层编码规范（layering）.md": 1784274925718.2058,
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/定位与工程结构（structure）.md": 1784274925723.6921,
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/检查清单（checklist）.md": 1784274925729.3708,
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/跨center与路由（cross-center）.md": 1784274925737.549,
+    "engineering/ET后台调度组件编码指南（et-dispatch-guide）.md": 1784274925427.336,
+    "engineering/WADE开发规范（WADE-dev）.md": 1784274925435.2527,
+    "engineering/共享组件库约定（shared-components）.md": 1784274925438.9846,
+    "engineering/前端通信协议规范（frontend-gateway-protocol）.md": 1784274925446.219,
+    "engineering/接口设计规范（api-style-guide）.md": 1784274925460.3843,
+    "engineering/数据库设计规范（database-conventions）.md": 1784274925468.5356,
+    "engineering/测试策略与规范（testing-strategy）.md": 1784274925478.594,
+    "engineering/编码规范与约定（coding-conventions）/AppFrame2数据层（appframe2-data-layer）.md": 1784274925750.794,
+    "engineering/编码规范与约定（coding-conventions）/BO配置文件规范（bo-config-spec）.md": 1784274925761.838,
+    "engineering/编码规范与约定（coding-conventions）/Engine层代码模板（engine-code-template）.md": 1784274925772.3318,
+    "engineering/编码规范与约定（coding-conventions）/README.md": 1784274925780.1863,
+    "engineering/编码规范与约定（coding-conventions）/服务注册配置（service-registration）.md": 1784274925786.759,
+    "engineering/编码规范与约定（coding-conventions）/概览与通用规范（summary）.md": 1784274925792.3782,
+    "engineering/设计约束（design-conventions）.md": 1784274925486.764,
+    "sdd/GitNexus使用规则（gitnexus-rules）.md": 1784274925492.5195,
+    "sdd/上下文治理规则（context-governance）.md": 1784274925500.8186,
+    "sdd/分层任务模板（layered-task-template）.md": 1784274925509.2188,
+    "sdd/多Agent并行编码规范（multi-agent-parallel）.md": 1784274925514.4734,
+    "sdd/工作区布局（workspace-layout）.md": 1784274925522.7522,
+    "sdd/开发任务分解清单（task-checklist）.md": 1784274925527.084,
+    "sdd/测试阶段规范（testing-phases）.md": 1784274925536.7803,
+    "sdd/系统设计检查清单（design-checklist）.md": 1784274925547.268,
+    "sdd/编码实现检查清单（apply-checklist）.md": 1784274925556.931,
+    "sdd/设计发现模板（design-brief-template）.md": 1784274925566.6196,
+    "sdd/需求提案检查清单（proposal-checklist）.md": 1784274925576.7263,
+    "sdd/需求规格检查清单（specs-checklist）.md": 1784274925583.4177,
+    "security/安全与合规规范（security-rules）.md": 1784274925586.9436,
+    "system/api-drilldown/BSV-CSF/README.md": 1784274925691.1108,
+    "system/api-drilldown/BSV-SV/README.md": 1784274925695.166,
+    "system/api-drilldown/PSV-CSF/README.md": 1784274925700.7622,
+    "system/api-drilldown/PSV-SV/README.md": 1784274925707.4783,
+    "system/api-drilldown/README.md": 1784274925624.0618,
+    "system/代码模式（code-patterns）/CBOSS DSMP调用模式（cboss-dsmp-call-pattern）.md": 1784274925629.7256,
+    "system/代码模式（code-patterns）/README.md": 1784274925642.3984,
+    "system/代码模式（code-patterns）/能开OPF调用模式（opf-call-pattern）.md": 1784274925650.3762,
+    "system/核心业务分层模型（core-layered-model）.md": 1784274925594.7727,
+    "system/系统交互关系与调用链（integration-map）.md": 1784274925602.3982,
+    "system/系统接口目录（api-catalog）/README.md": 1784274925660.018,
+    "system/系统接口目录（api-catalog）/概览与查询指南（summary）.md": 1784274925668.3203,
+    "system/系统整体架构（architecture-overview）.md": 1784274925607.6506,
+    "system/系统模块与能力视图（system-structure-capability）.md": 1784274925612.7383,
+    "system/设计手册（design-playbooks）/README.md": 1784274925680.3884
+  },
+  "buildMode": "full",
+  "incrementalFallbackReason": null,
+  "changedFiles": {
+    "added": [
+      "business/业务流程描述（business-process）.md",
+      "business/业务规则与核验体系（business-rules）.md",
+      "business/领域术语与业务对象（domain-glossary）.md",
+      "changes/change-001/README.md",
+      "data/数据归属与主数据源（data-ownership）.md",
+      "data/枚举值字典（enum-dictionary）.md",
+      "data/核心数据模型（data-model）/README.md",
+      "data/核心数据模型（data-model）/概览与实体关系（summary）.md",
+      "engineering/BFF页面服务层编码指南（bff-coding-guide）.md",
+      "engineering/BSV业务服务层编码指南（bsv-coding-guide）/README.md",
+      "engineering/BSV业务服务层编码指南（bsv-coding-guide）/分层编码规范（layering）.md",
+      "engineering/BSV业务服务层编码指南（bsv-coding-guide）/定位与工程结构（structure）.md",
+      "engineering/BSV业务服务层编码指南（bsv-coding-guide）/检查清单（checklist）.md",
+      "engineering/BSV业务服务层编码指南（bsv-coding-guide）/跨center与路由（cross-center）.md",
+      "engineering/ET后台调度组件编码指南（et-dispatch-guide）.md",
+      "engineering/WADE开发规范（WADE-dev）.md",
+      "engineering/共享组件库约定（shared-components）.md",
+      "engineering/前端通信协议规范（frontend-gateway-protocol）.md",
+      "engineering/接口设计规范（api-style-guide）.md",
+      "engineering/数据库设计规范（database-conventions）.md",
+      "engineering/测试策略与规范（testing-strategy）.md",
+      "engineering/编码规范与约定（coding-conventions）/AppFrame2数据层（appframe2-data-layer）.md",
+      "engineering/编码规范与约定（coding-conventions）/BO配置文件规范（bo-config-spec）.md",
+      "engineering/编码规范与约定（coding-conventions）/Engine层代码模板（engine-code-template）.md",
+      "engineering/编码规范与约定（coding-conventions）/README.md",
+      "engineering/编码规范与约定（coding-conventions）/服务注册配置（service-registration）.md",
+      "engineering/编码规范与约定（coding-conventions）/概览与通用规范（summary）.md",
+      "engineering/设计约束（design-conventions）.md",
+      "sdd/GitNexus使用规则（gitnexus-rules）.md",
+      "sdd/上下文治理规则（context-governance）.md",
+      "sdd/分层任务模板（layered-task-template）.md",
+      "sdd/多Agent并行编码规范（multi-agent-parallel）.md",
+      "sdd/工作区布局（workspace-layout）.md",
+      "sdd/开发任务分解清单（task-checklist）.md",
+      "sdd/测试阶段规范（testing-phases）.md",
+      "sdd/系统设计检查清单（design-checklist）.md",
+      "sdd/编码实现检查清单（apply-checklist）.md",
+      "sdd/设计发现模板（design-brief-template）.md",
+      "sdd/需求提案检查清单（proposal-checklist）.md",
+      "sdd/需求规格检查清单（specs-checklist）.md",
+      "security/安全与合规规范（security-rules）.md",
+      "system/api-drilldown/BSV-CSF/README.md",
+      "system/api-drilldown/BSV-SV/README.md",
+      "system/api-drilldown/PSV-CSF/README.md",
+      "system/api-drilldown/PSV-SV/README.md",
+      "system/api-drilldown/README.md",
+      "system/代码模式（code-patterns）/CBOSS DSMP调用模式（cboss-dsmp-call-pattern）.md",
+      "system/代码模式（code-patterns）/README.md",
+      "system/代码模式（code-patterns）/能开OPF调用模式（opf-call-pattern）.md",
+      "system/核心业务分层模型（core-layered-model）.md",
+      "system/系统交互关系与调用链（integration-map）.md",
+      "system/系统接口目录（api-catalog）/README.md",
+      "system/系统接口目录（api-catalog）/概览与查询指南（summary）.md",
+      "system/系统整体架构（architecture-overview）.md",
+      "system/系统模块与能力视图（system-structure-capability）.md",
+      "system/设计手册（design-playbooks）/README.md"
+    ],
+    "modified": [],
+    "deleted": [],
+    "unchanged": []
+  },
+  "sourceHashAlgorithm": "sha256",
+  "sourceFiles": {
+    "business/业务流程描述（business-process）.md": {
+      "path": "business/业务流程描述（business-process）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925396.594,
+      "content_hash": "17f764aa375a8d365a5ecbfc4aaea052d9d81978168620869ef65ef86706a200",
+      "metadata_hash": "5f0ed98b593c6cc470f49c74c3205284118825e2f0283090a483c58a3a9e670f"
+    },
+    "business/业务规则与核验体系（business-rules）.md": {
+      "path": "business/业务规则与核验体系（business-rules）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925402.2522,
+      "content_hash": "b411895feefba1cedef7b3b44f7ab9b9f0e5d6e920f4c327402f34cb5822b39d",
+      "metadata_hash": "24cf63d4b56b6d1d65f4c6f81d73b9698af3b1d4270c3c0af3f7df15e6ed9205"
+    },
+    "business/领域术语与业务对象（domain-glossary）.md": {
+      "path": "business/领域术语与业务对象（domain-glossary）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925407.8306,
+      "content_hash": "ba133310b4a5e91f6db83da71948795e34776c838c73a55a81bdceb652eec7c3",
+      "metadata_hash": "72e0e39c808a56d7142fb617ab92d589b38c16f54eb256c9006e9fd53a46d6d2"
+    },
+    "changes/change-001/README.md": {
+      "path": "changes/change-001/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925810.8782,
+      "content_hash": "30f44da5043539b526930eae6df328a5620d9b6c2a5ac95e3a8d278abbb7c3cd",
+      "metadata_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "data/数据归属与主数据源（data-ownership）.md": {
+      "path": "data/数据归属与主数据源（data-ownership）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925411.866,
+      "content_hash": "8ed7a1957c5265365f165228c18867972ceadd91619f570fe2a517bd090f0818",
+      "metadata_hash": "32afe70b0569dd0e00c1dc950b0e027eae7d7ab7eb2c369d7094ad4495e326e1"
+    },
+    "data/枚举值字典（enum-dictionary）.md": {
+      "path": "data/枚举值字典（enum-dictionary）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925416.9756,
+      "content_hash": "63ed8c5c4ffcc159950701e770394d3c8b88d98e3ee87b9e7a65263f2928d3b3",
+      "metadata_hash": "10a793c377efdde191413ee782e6c8034e5c59b36ca8dc1150cfccbe7475a747"
+    },
+    "data/核心数据模型（data-model）/README.md": {
+      "path": "data/核心数据模型（data-model）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925797.7834,
+      "content_hash": "f20c4c9e5bc91a9d8053ce007f46ff53d7b5f24b60c05a7ae19036d47cbcd8da",
+      "metadata_hash": "a195e670c7b251eb8963a090e54830558e3d305289420f07412cc8eee0396990"
+    },
+    "data/核心数据模型（data-model）/概览与实体关系（summary）.md": {
+      "path": "data/核心数据模型（data-model）/概览与实体关系（summary）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925804.75,
+      "content_hash": "658756ab7cb2a4c2565891bbdc2da4e50952e80e6c7ec62c8756579a0ea14dfa",
+      "metadata_hash": "a195e670c7b251eb8963a090e54830558e3d305289420f07412cc8eee0396990"
+    },
+    "engineering/BFF页面服务层编码指南（bff-coding-guide）.md": {
+      "path": "engineering/BFF页面服务层编码指南（bff-coding-guide）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925422.1333,
+      "content_hash": "17786efe3306727d0a4eb4d88cd725f34ce6fd94b04d99a22ca5310823c8ed5f",
+      "metadata_hash": "1969732409bab7923598d6bc29345b79b11cb5bd549270149a5a7ccb7fa09fe2"
+    },
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/README.md": {
+      "path": "engineering/BSV业务服务层编码指南（bsv-coding-guide）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925713.0881,
+      "content_hash": "0d7215157a7f509ff66c186593bef9761abe3b861b0add14378e67d24749a6f9",
+      "metadata_hash": "3f5045b7367801f4dc148f68d8be325b0fa662952cfd76a21065a610d0b73667"
+    },
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/分层编码规范（layering）.md": {
+      "path": "engineering/BSV业务服务层编码指南（bsv-coding-guide）/分层编码规范（layering）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925718.2058,
+      "content_hash": "65ef0790f7c9f7dbb570f1aa1b0b7e4d404da6ea49bb0d007d2f18dae441a3e4",
+      "metadata_hash": "3f5045b7367801f4dc148f68d8be325b0fa662952cfd76a21065a610d0b73667"
+    },
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/定位与工程结构（structure）.md": {
+      "path": "engineering/BSV业务服务层编码指南（bsv-coding-guide）/定位与工程结构（structure）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925723.6921,
+      "content_hash": "d6cca2463d97e409b5328e99cef3bacd6dee3552bea81a2df7a8278b6a4b3f14",
+      "metadata_hash": "3f5045b7367801f4dc148f68d8be325b0fa662952cfd76a21065a610d0b73667"
+    },
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/检查清单（checklist）.md": {
+      "path": "engineering/BSV业务服务层编码指南（bsv-coding-guide）/检查清单（checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925729.3708,
+      "content_hash": "2be6a1f8807785c8e5174b58bd23154de6e1fcb2ea702dee519c847d601fe2d1",
+      "metadata_hash": "3f5045b7367801f4dc148f68d8be325b0fa662952cfd76a21065a610d0b73667"
+    },
+    "engineering/BSV业务服务层编码指南（bsv-coding-guide）/跨center与路由（cross-center）.md": {
+      "path": "engineering/BSV业务服务层编码指南（bsv-coding-guide）/跨center与路由（cross-center）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925737.549,
+      "content_hash": "d9003085f022160482b491542fa9799fb0dfc121a7ec76bc84af5a1f26398797",
+      "metadata_hash": "3f5045b7367801f4dc148f68d8be325b0fa662952cfd76a21065a610d0b73667"
+    },
+    "engineering/ET后台调度组件编码指南（et-dispatch-guide）.md": {
+      "path": "engineering/ET后台调度组件编码指南（et-dispatch-guide）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925427.336,
+      "content_hash": "79e8b224297c8017a1dfd374ed3635da79bf54d62061d290108192a00213e305",
+      "metadata_hash": "2e043bd375016c1f623eeae5a276dc2e3c4ad4a1bb7b9be5c3c45cf056f72c23"
+    },
+    "engineering/WADE开发规范（WADE-dev）.md": {
+      "path": "engineering/WADE开发规范（WADE-dev）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925435.2527,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "metadata_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "engineering/共享组件库约定（shared-components）.md": {
+      "path": "engineering/共享组件库约定（shared-components）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925438.9846,
+      "content_hash": "e923927d79e70f3cb073ee8b9bf8abcdca4b9d953cf813f9c1d362760976a754",
+      "metadata_hash": "5c4b301252dad9b7e5ce43846a27b5a1f10e98936524d221103f750142b16c9b"
+    },
+    "engineering/前端通信协议规范（frontend-gateway-protocol）.md": {
+      "path": "engineering/前端通信协议规范（frontend-gateway-protocol）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925446.219,
+      "content_hash": "4046f4c1921a187d65732a3cc90822c04ef366f02656396949a08d44ec290eac",
+      "metadata_hash": "38b1f935f145719f7bf494bb46e82c7b32bf7f81dc2896a1cf0075120e8817f0"
+    },
+    "engineering/接口设计规范（api-style-guide）.md": {
+      "path": "engineering/接口设计规范（api-style-guide）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925460.3843,
+      "content_hash": "fcd25978d4b86ba3a829e695e2505949f7d5168cdcb537db8c03db306bc2e3ed",
+      "metadata_hash": "a6b388a15455e6bd1939b503d20fc07b2b7d4e137fd1e4e3f693122590e11392"
+    },
+    "engineering/数据库设计规范（database-conventions）.md": {
+      "path": "engineering/数据库设计规范（database-conventions）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925468.5356,
+      "content_hash": "eddb95bdfef31f8d7b7fec8474ae80fe2399d5b5bce8a0fbbf5669eef0583921",
+      "metadata_hash": "e327c2be49ded8a8ea59c82c3baaa7ebe81feb8f551c04fc148fcb50f4edc13f"
+    },
+    "engineering/测试策略与规范（testing-strategy）.md": {
+      "path": "engineering/测试策略与规范（testing-strategy）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925478.594,
+      "content_hash": "6c04f1792a1eb639405c164f12d971c2db2faf907e627128261ea20c5cdda34c",
+      "metadata_hash": "ed8cf5824d58bf6c696a200af7d954862dce4a6ac04d58cbdfd8a88cc810955a"
+    },
+    "engineering/编码规范与约定（coding-conventions）/AppFrame2数据层（appframe2-data-layer）.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/AppFrame2数据层（appframe2-data-layer）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925750.794,
+      "content_hash": "0c9e806d5dc961e0bf9464779636902c14f5aea7dbfe33cde7c4a06b51396a59",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/编码规范与约定（coding-conventions）/BO配置文件规范（bo-config-spec）.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/BO配置文件规范（bo-config-spec）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925761.838,
+      "content_hash": "9d4254d442e303307fe7d4a7ca39f69b54a77798e0e708f07529637ae34f45c1",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/编码规范与约定（coding-conventions）/Engine层代码模板（engine-code-template）.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/Engine层代码模板（engine-code-template）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925772.3318,
+      "content_hash": "6a609368b1d4f1d5cdebd4b026ef7f5a484a0fe7c87ffa09bb385a94dabd9c5d",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/编码规范与约定（coding-conventions）/README.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925780.1863,
+      "content_hash": "029e58eff916408945e6d2b84eca0de12a601137c3698811a27e4b3d189d3885",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/编码规范与约定（coding-conventions）/服务注册配置（service-registration）.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/服务注册配置（service-registration）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925786.759,
+      "content_hash": "eadb9d3fcb6d67b490318a4bdc70ab8592ba3a5841da699eb8cf0a75a891893c",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/编码规范与约定（coding-conventions）/概览与通用规范（summary）.md": {
+      "path": "engineering/编码规范与约定（coding-conventions）/概览与通用规范（summary）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925792.3782,
+      "content_hash": "b0c2c223d65979c37cf4db5cfba5a091ba40116ed6067553e46ebde1ca869e66",
+      "metadata_hash": "8dc94fc0f459c26e1ce5aa9229135157a25ed46e6a9d43c83dca31c756ffd9ef"
+    },
+    "engineering/设计约束（design-conventions）.md": {
+      "path": "engineering/设计约束（design-conventions）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925486.764,
+      "content_hash": "61532918e7768be55ad432c1907868ccaec5e6ce8ef70bbd9c40408853732f98",
+      "metadata_hash": "7e047db36da4e6e4bc8038e1b3fcf0f2d6210761f85a4c7f677c74a30d44646d"
+    },
+    "sdd/GitNexus使用规则（gitnexus-rules）.md": {
+      "path": "sdd/GitNexus使用规则（gitnexus-rules）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925492.5195,
+      "content_hash": "791cf7f980ebd1f93bade3e9af43fa0d8be2014a6ae9f6a9399ad0c17775ad50",
+      "metadata_hash": "d31e03bd787e3914f03b94f099b31cf06066fa234e8f07e716977fbc1d95f759"
+    },
+    "sdd/上下文治理规则（context-governance）.md": {
+      "path": "sdd/上下文治理规则（context-governance）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925500.8186,
+      "content_hash": "8fd281a6e2466b45394c41d333aa372b680c5f87973d49cb1b291df24a85dab9",
+      "metadata_hash": "072864d8c4152ad9f25f8b1691e108500287aee9f5a3456bb4e59c891987854d"
+    },
+    "sdd/分层任务模板（layered-task-template）.md": {
+      "path": "sdd/分层任务模板（layered-task-template）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925509.2188,
+      "content_hash": "6218bd037aea046f39fef885fe74d3495e2a7deeee53727f0152b1865a4523c0",
+      "metadata_hash": "c4df2b390ffb05a53ea5570da83b5e9914417a6246d00b0c0ac0c96812a9070c"
+    },
+    "sdd/多Agent并行编码规范（multi-agent-parallel）.md": {
+      "path": "sdd/多Agent并行编码规范（multi-agent-parallel）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925514.4734,
+      "content_hash": "f2dc43ec5324df096c5cf53924bc849f1dc23db5896d6772953fee058c7a61f9",
+      "metadata_hash": "21f99b9aa2c734f2b954b6d2292a83050c2268487a8282a20633fc069b20416e"
+    },
+    "sdd/工作区布局（workspace-layout）.md": {
+      "path": "sdd/工作区布局（workspace-layout）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925522.7522,
+      "content_hash": "b98ab85f00984e42639297c2fc9311a0321486e8aeb729f367e2f95d1188870b",
+      "metadata_hash": "5d8abda4c3406a750141bcb11aa12fcf5de46cd8a50760ff249540885209b9f8"
+    },
+    "sdd/开发任务分解清单（task-checklist）.md": {
+      "path": "sdd/开发任务分解清单（task-checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925527.084,
+      "content_hash": "8712c6ba5c88da506db937fdd515db581f76e846d4f96ffcf0fe956a8235fbbc",
+      "metadata_hash": "c6c7244b163b07d2ffff7fda654a1a4dee46ae058f8f03a941a7ac4c1a301fa8"
+    },
+    "sdd/测试阶段规范（testing-phases）.md": {
+      "path": "sdd/测试阶段规范（testing-phases）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925536.7803,
+      "content_hash": "4c237b16211b0cf9bc6617b221f08aa486e9059be140df9b77954210ddf7d2c9",
+      "metadata_hash": "1fa4ff023565b1681166e96a61e8b5826359226917671224f675286811a0e1cc"
+    },
+    "sdd/系统设计检查清单（design-checklist）.md": {
+      "path": "sdd/系统设计检查清单（design-checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925547.268,
+      "content_hash": "932bfe0c3b37030b8c3fa3babb5dceb62ba67cfd9bf823ee5f271e5bb316a128",
+      "metadata_hash": "a33199d7c85687a353229fcd2dc8955b428be1815198326f8b5432b87c663b4b"
+    },
+    "sdd/编码实现检查清单（apply-checklist）.md": {
+      "path": "sdd/编码实现检查清单（apply-checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925556.931,
+      "content_hash": "3ded13a323ef0ab1099692fccddd56a89b3faef6de3e6c2bb4e55d0413eee625",
+      "metadata_hash": "fdec5312f12294cbcc5bb126fb42d90d67f97f53996f03c69093d51ea951b3b3"
+    },
+    "sdd/设计发现模板（design-brief-template）.md": {
+      "path": "sdd/设计发现模板（design-brief-template）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925566.6196,
+      "content_hash": "fb4d92f313ba200b097752e22bec23edb644ed9a9f71685c485389eba70b1982",
+      "metadata_hash": "6c8772fca5d9d1b28680e238b9e4668077f571e173ca2df006d38c888cfbbaa9"
+    },
+    "sdd/需求提案检查清单（proposal-checklist）.md": {
+      "path": "sdd/需求提案检查清单（proposal-checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925576.7263,
+      "content_hash": "9abfef429d943e49d7067ad3c8ab9c5721d15bef8da90fc85c8a95757bc2ac0b",
+      "metadata_hash": "a73422f7c725357fa862374256b1e0c35f46b3be93535f2b30a3758f885dc57a"
+    },
+    "sdd/需求规格检查清单（specs-checklist）.md": {
+      "path": "sdd/需求规格检查清单（specs-checklist）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925583.4177,
+      "content_hash": "bd0e2c536f632db79ca8f3e6f66ea599de37958d3463e948784153edd911ccf4",
+      "metadata_hash": "f4dddefa05b10006bd9e9a0ae583d8f71b882b9bed9e53a0a9b7e5b4479e6193"
+    },
+    "security/安全与合规规范（security-rules）.md": {
+      "path": "security/安全与合规规范（security-rules）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925586.9436,
+      "content_hash": "8802715c441bd9bc9ac024d4319ec2e3f2da0fe290ad37111eba46eb05baa1f9",
+      "metadata_hash": "17bd4486dd970cab7bb8b946f51e097b50dcb1c5b2093e5d44470c470f3f0ad0"
+    },
+    "system/api-drilldown/BSV-CSF/README.md": {
+      "path": "system/api-drilldown/BSV-CSF/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925691.1108,
+      "content_hash": "502e5b7a114a487d9cf59b0f9be4ebdda718b95b926f1365160188cb32e7bc31",
+      "metadata_hash": "50482d27105be692e891891d9099b00a26f0de7bb2045a0724e3e284ecc58a2a"
+    },
+    "system/api-drilldown/BSV-SV/README.md": {
+      "path": "system/api-drilldown/BSV-SV/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925695.166,
+      "content_hash": "1aa65b372d5fea0479cd1841379c704a2315d785d9c67935e41d2f0c6100533b",
+      "metadata_hash": "50482d27105be692e891891d9099b00a26f0de7bb2045a0724e3e284ecc58a2a"
+    },
+    "system/api-drilldown/PSV-CSF/README.md": {
+      "path": "system/api-drilldown/PSV-CSF/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925700.7622,
+      "content_hash": "31adf22228643b9908501150054b4590ed0a2875d384ede1fc3143fdb33478b6",
+      "metadata_hash": "50482d27105be692e891891d9099b00a26f0de7bb2045a0724e3e284ecc58a2a"
+    },
+    "system/api-drilldown/PSV-SV/README.md": {
+      "path": "system/api-drilldown/PSV-SV/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925707.4783,
+      "content_hash": "ace93961628365f4d75a1082b9c1de9fc8707b3c2a63ac146830dd4444375ae6",
+      "metadata_hash": "50482d27105be692e891891d9099b00a26f0de7bb2045a0724e3e284ecc58a2a"
+    },
+    "system/api-drilldown/README.md": {
+      "path": "system/api-drilldown/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925624.0618,
+      "content_hash": "9e919446b80f7af2f49e2c73872037dfb5cb232500c443a1a3e5bf83ec6c50dc",
+      "metadata_hash": "50482d27105be692e891891d9099b00a26f0de7bb2045a0724e3e284ecc58a2a"
+    },
+    "system/代码模式（code-patterns）/CBOSS DSMP调用模式（cboss-dsmp-call-pattern）.md": {
+      "path": "system/代码模式（code-patterns）/CBOSS DSMP调用模式（cboss-dsmp-call-pattern）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925629.7256,
+      "content_hash": "76521805770cd4a28c3d47763c06ba986d436dbe14ae614178571fd7a2b93221",
+      "metadata_hash": "dffb4d8e17d90503cc7e314e2f69dca9d860d054f4a4436c7c936f83562c0a03"
+    },
+    "system/代码模式（code-patterns）/README.md": {
+      "path": "system/代码模式（code-patterns）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925642.3984,
+      "content_hash": "d45350d1bafc5c75e78f742eab07d5c7fe3f512ed89747a977a904d333b68098",
+      "metadata_hash": "dffb4d8e17d90503cc7e314e2f69dca9d860d054f4a4436c7c936f83562c0a03"
+    },
+    "system/代码模式（code-patterns）/能开OPF调用模式（opf-call-pattern）.md": {
+      "path": "system/代码模式（code-patterns）/能开OPF调用模式（opf-call-pattern）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925650.3762,
+      "content_hash": "00d34aaede624936b25ad3da46064da380abb1e858f7367694d3f02f8e0c9d91",
+      "metadata_hash": "dffb4d8e17d90503cc7e314e2f69dca9d860d054f4a4436c7c936f83562c0a03"
+    },
+    "system/核心业务分层模型（core-layered-model）.md": {
+      "path": "system/核心业务分层模型（core-layered-model）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925594.7727,
+      "content_hash": "8e7d88bfdad3016d12f6eeb1a7bacadfcf3c232a2ad101c9b53828df51be341a",
+      "metadata_hash": "13bf11112362a6356aff2362fa78ba83d1ea5e0baa71b0d866d2372fa9f2ee51"
+    },
+    "system/系统交互关系与调用链（integration-map）.md": {
+      "path": "system/系统交互关系与调用链（integration-map）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925602.3982,
+      "content_hash": "35594e354b61c76c1f5c255520739c49717b7ab5f0003a7e27517507f315ca78",
+      "metadata_hash": "294375444c34073a6f2a185de4fec50c284e9ce44c5eed3dc5eb2ac15426b2b1"
+    },
+    "system/系统接口目录（api-catalog）/README.md": {
+      "path": "system/系统接口目录（api-catalog）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925660.018,
+      "content_hash": "ba0141e977387ca67d56151c7151b6822623f6f59a544dd2ef3ec91f8e12d5b8",
+      "metadata_hash": "9de067eebb1a998906093d3f6404f6745f8036ad2ead74f7662c5a81a3bf36f0"
+    },
+    "system/系统接口目录（api-catalog）/概览与查询指南（summary）.md": {
+      "path": "system/系统接口目录（api-catalog）/概览与查询指南（summary）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925668.3203,
+      "content_hash": "40a3ee4455a9d55418eb9af6c5fb8983e43169604aba8c686d433a0778ad83ab",
+      "metadata_hash": "9de067eebb1a998906093d3f6404f6745f8036ad2ead74f7662c5a81a3bf36f0"
+    },
+    "system/系统整体架构（architecture-overview）.md": {
+      "path": "system/系统整体架构（architecture-overview）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925607.6506,
+      "content_hash": "076a25f84c1e4d337db9ddc98bf8badeadae524d6205916ed8e40a064976cb08",
+      "metadata_hash": "6ec01b0ea8a8071bcc7360ae4925cbf99b4bf313e5f439e29b12c573c276a117"
+    },
+    "system/系统模块与能力视图（system-structure-capability）.md": {
+      "path": "system/系统模块与能力视图（system-structure-capability）.md",
+      "format": "markdown",
+      "role": "document",
+      "mtime_ms": 1784274925612.7383,
+      "content_hash": "576f74a4eb722e736b5f82d377573283564440718aa5ba22676e838df119338e",
+      "metadata_hash": "6005165cc65ee7e79e19f3123353256d5e049c29031f3c5e3162190d4d0644c9"
+    },
+    "system/设计手册（design-playbooks）/README.md": {
+      "path": "system/设计手册（design-playbooks）/README.md",
+      "format": "markdown",
+      "role": "directory_index",
+      "mtime_ms": 1784274925680.3884,
+      "content_hash": "8e33cf8c329ba6e22464c181558c80f29a1e5e93a993872f5e6fa5e4c539c04f",
+      "metadata_hash": "32c3b2623258e519c3c02a4cec465d41458aa8c9b4fcc380dfac8e62646ef198"
+    }
+  },
+  "chunkerVersion": 1,
+  "entityExtractorVersion": 1,
+  "reusedChunkCount": 0,
+  "reusedVectorCount": 0,
+  "embeddedChunkCount": 0,
+  "graphStoreStrategy": "ladybug",
+  "graphEngine": "ladybug",
+  "graphStore": {
+    "engine": "ladybug",
+    "file": "graph.lbug",
+    "strategy": "ladybug",
+    "nodeCount": 691,
+    "edgeCount": 3177
+  }
+}

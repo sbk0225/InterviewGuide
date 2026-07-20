@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Review"
+  short_description: "Review an SDD pull request for governance compliance"
+  default_prompt: "Use $git-sdd-review to review an SDD pull request and produce a merge decision."

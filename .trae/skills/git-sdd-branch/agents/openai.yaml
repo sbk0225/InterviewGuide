@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Branch"
+  short_description: "Create a governed branch for an SDD asset change"
+  default_prompt: "Use $git-sdd-branch to create a governed SDD change branch for my topic."

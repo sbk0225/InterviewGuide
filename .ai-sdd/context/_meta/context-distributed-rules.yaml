@@ -1,0 +1,22 @@
+# context-distributed-rules.yaml — Context 骨架分发补充规则
+#
+# 由 ai-sdd-init / ai-sdd-update 在骨架渲染之后调用 _shared/context-distribution-rules.md
+# 逐条评估；删除必须经用户显式确认（dry-run + y/n），绝不可自动 rm。
+
+rules:
+  - id: skip-wade-if-no-wade-repo
+    match:
+      path_glob:
+        - "system/**/WADE框架使用指南.md"
+        - "system/**/WADE前端开发规范.md"
+        - "engineering/**/WADE*.md"
+      fields:
+        - "repositories[].framework"
+        - "repositories[].frontend_framework"
+    rule: |
+      WADE 是亚信私有前端框架。profile.repositories 中任一仓库的
+      framework 或 frontend_framework 包含 "WADE" 时才下发相关文档；
+      其它项目不下发。
+    action: delete
+    reason: "无 WADE 框架仓库，文档不适用"
+    skip_if_modified: true

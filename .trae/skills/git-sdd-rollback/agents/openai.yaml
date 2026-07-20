@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Rollback"
+  short_description: "Prepare a governed rollback for an SDD change"
+  default_prompt: "Use $git-sdd-rollback to prepare a governed rollback for an SDD change."

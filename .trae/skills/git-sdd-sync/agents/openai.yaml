@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Sync"
+  short_description: "Synchronize an SDD workspace with stable main"
+  default_prompt: "Use $git-sdd-sync to safely synchronize this SDD workspace with origin/main."

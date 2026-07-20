@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Init Repo"
+  short_description: "Initialize and audit an SDD governance repository"
+  default_prompt: "Use $git-sdd-init-repo to initialize and audit this SDD governance repository."

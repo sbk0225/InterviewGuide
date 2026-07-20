@@ -1,250 +1,112 @@
-# AI Interview Platform 编码规范
-
-Spring Boot 4.0 + Java 21 + Spring AI + React 面试平台。写代码时必须遵守以下规则。
-
----
-
-## 一、项目结构
-
-单模块 Gradle 项目，按功能分包：
-
-```
-interview.guide/
-├── App.java                          # @SpringBootApplication + @EnableScheduling
-│
-├── common/                           # 通用基础能力
-│   ├── annotation/                   #   @RateLimit（可重复注解，滑动窗口限流）
-│   ├── aspect/                       #   RateLimitAspect（AOP + Redis Lua 限流）
-│   ├── ai/                           #   StructuredOutputInvoker（结构化输出重试）
-│   │                                 #   LlmProviderRegistry（多 LLM Provider 注册与缓存）
-│   ├── async/                        #   AbstractStreamConsumer/Producer（Redis Stream 模板）
-│   ├── config/                       #   配置类（CORS、S3、ObjectMapper、OpenAPI、LlmProvider）
-│   ├── constant/                     #   CommonConstants、AsyncTaskStreamConstants
-│   ├── exception/                    #   ErrorCode（10 个错误域 1xxx-10xxx）
-│   │                                 #   BusinessException、RateLimitExceededException
-│   ├── model/                        #   AsyncTaskStatus
-│   └── result/                       #   Result<T>（统一响应包装）
-│
-├── infrastructure/                   # 技术基础设施
-│   ├── export/                       #   PdfExportService（iText 8）
-│   ├── file/                         #   文件解析（Tika）、存储（S3/RustFS）、校验、清洗
-│   ├── mapper/                       #   MapStruct 映射器（Interview、Resume、KB、RagChat）
-│   └── redis/                        #   RedisService、InterviewSessionCache
-│
-└── modules/                          # 业务模块（每个模块自包含 MVC 分层）
-    ├── resume/                       #   简历管理：上传、解析、AI 评分、去重
-    ├── interview/                    #   模拟面试：会话、AI 出题、答题评估、报告导出
-    ├── knowledgebase/                #   知识库：文档上传、向量化（pgvector）、RAG 查询、聊天会话
-    ├── interviewschedule/            #   面试日程：日历管理、AI 解析面试邀请
-    └── voiceinterview/               #   语音面试：WebSocket 实时通话、ASR/TTS、多轮评估
-```
-
-**技术栈**：Spring Boot 4.0 / Java 21（虚拟线程）/ Spring AI 2.0 / JPA + PostgreSQL + pgvector / Redisson / Redis Stream / MapStruct / iText 8 / Apache Tika
-
-**前端**：React 18 + TypeScript + Vite + TailwindCSS 4（`frontend/` 目录）
-
----
-
-## 二、分层架构
-
-```
-Controller → Service → Repository
-                ↕
-          Infrastructure（RedisService、FileStorageService、PdfExportService）
-```
-
-### Controller 层
+# 工作区 Agent 指令
 
-- 仅路由和委托，禁止业务逻辑
-- RESTful 风格：`/api/{module}/{action}`
-- 使用 `@RateLimit` 注解做限流（`@Repeatable`，每维度独立 count）
-- 通过 `@Valid` + `@RequestBody` 校验请求
-
-### Service 层
+本文件只保留启动入口、仓库映射和不可违反的硬规则。OpenSpec 阶段规则集中在 `openspec/config.yaml`；GitNexus 操作手册、上下文治理规则、模板和检查清单按 `context-index.yaml` 加载。
 
-- 业务逻辑编排，合理拆分大 Service（如 `ResumeUploadService`、`ResumeParseService`、`ResumeGradingService`）
-- 使用 `LlmProviderRegistry.getChatClientOrDefault(provider)` 获取 ChatClient（支持多 Provider）
-- 异步任务通过 Redis Stream（`AbstractStreamProducer/Consumer` 模板）
-- 所有业务异常使用 `BusinessException(ErrorCode.XXX, message)`，禁止 `RuntimeException`
+## 仓库与路径
 
-### Repository 层
+| 目录 | 说明 | GitNexus repo |
+| --- | --- | --- |
+| `app/` | 后端服务后端（Java/HTTP/SpringBoot） | `app` |
+| `frontend/` | 前端页面（React） | `frontend` |
+| `.ai-sdd/context/` | SDD 上下文文档 | - |
+| `.ai-sdd/raw/` | 原始需求文档 | - |
+| `.ai-sdd/requirements/` | 需求特定资料 | - |
+| `openspec/` | OpenSpec 制品 | - |
 
-- Spring Data JPA，继承 `JpaRepository`
-- 自定义查询用 `@Query` 或方法命名约定
+代码路径必须带仓库前缀，例如 `app/...`、`frontend/src/...`、`frontend/...`。各代码仓库独立 git 管理；共享上下文、OpenSpec 制品和 Agent 指令在工作区根目录统一管理。
 
----
+## SDD 上下文加载
 
-## 三、JavaBean 后缀规则
+处理需求、设计、任务、编码或验证前，以 `.ai-sdd/context/context-index.yaml` 和目录 README 作为权威加载机制，按 `stage`、`scope`、`load_policy` 最小加载上下文：
 
-| 后缀 | 用途 | 示例 |
-|------|------|------|
-| `XxxEntity` | JPA 持久化 | `ResumeEntity`、`InterviewSessionEntity` |
-| `XxxDTO` | 跨层数据传输 | `ResumeListItemDTO`、`SessionResponseDTO` |
-| `XxxRequest` | 前端请求体 | `CreateInterviewRequest`、`QueryRequest` |
-| `XxxResponse` | 前端响应体 | `QueryResponse`、`SubmitAnswerResponse` |
+- `always`：任务启动时读取。
+- `stage-start`：进入匹配阶段时读取。
+- `stage-end`：阶段产物完成后读取并自检。
+- `on-demand`：当前问题、业务场景、技术层次、产物类型、候选探索、证据需求或仓库落点明确命中时读取。
+- 目录型 `on-demand` 只先读 README/索引，再按 README、候选项或证据需求读取具体文件；禁止全量展开目录。
+- `scope: all` 只表示适用于所有 scope，不表示始终加载。
 
-- 不可变数据载体优先用 `record`（如 `CreateInterviewRequest`、`QueryRequest`）
-- Entity 映射用 MapStruct（`@Mapper(componentModel = "spring")`）
-- 简单场景可用 `BeanUtils.copyProperties`
-- **禁止直接返回 Entity 给前端**
+aispec MCP 是补充检索能力，不替代上述加载机制。MCP 可用时：
 
----
+- 用 `context://status` 检查索引是否 ready。
+- `resolve_context` 是低频补充/诊断工具；仅在验证 MCP 索引，或已经按 context-index/README 加载后仍缺少任务级候选证据时少量调用，不作为阶段默认入口。
+- 当 context-index/README 不能直接定位文件，或需要查具体业务词、接口号、类名、表名、字段、枚举、配置项、错误码、流程名时，用 `query_context` 检索证据片段；语义较模糊但需要上下文支撑，或需要用关键词校准证据时，也可以调用。
+- `query_context` 结果只作为候选证据；需要引用或落入制品/代码决策前，必须用 `read_context_resource` 按返回的 `context://document/...` 或 `context://chunk/...` URI 有界读取正文。
+- `query_context` 检索的是 context 文档，不替代 GitNexus 的代码符号、调用链、影响分析和真实源码检索。
+- 不要求所有 context 都从 MCP 获取；阶段起点、目录下钻和 checklist 仍以 context-index/README 为准。
 
-## 四、异常与错误码
+上下文可信度、冲突处理和证据顺序见 `.ai-sdd/context/sdd/上下文治理规则（context-governance）.md`。
 
-### ErrorCode 分域规则
+## OpenSpec
 
-| 域 | 范围 | 示例 |
-|----|------|------|
-| 通用 | 1xxx | BAD_REQUEST(400)、NOT_FOUND(404) |
-| 简历 | 2xxx | RESUME_NOT_FOUND(2001) |
-| 面试 | 3xxx | INTERVIEW_SESSION_NOT_FOUND(3001) |
-| 存储 | 4xxx | STORAGE_UPLOAD_FAILED(4001) |
-| 导出 | 5xxx | EXPORT_PDF_FAILED(5001) |
-| 知识库 | 6xxx | KNOWLEDGE_BASE_NOT_FOUND(6001) |
-| AI 服务 | 7xxx | AI_SERVICE_TIMEOUT(7002) |
-| 限流 | 8xxx | RATE_LIMIT_EXCEEDED(8001) |
-| 面试日程 | 9xxx | INTERVIEW_SCHEDULE_NOT_FOUND(9001) |
-| 语音面试 | 10xxx | VOICE_SESSION_NOT_FOUND(10001) |
+本项目使用 OpenSpec 进行规格驱动开发：proposal → specs → design → tasks → apply → verify → archive。
 
-### 异常处理规则
+- 配置入口：`openspec/config.yaml`
+- 变更制品：`openspec/changes/{change-name}/`
+- 当前 change 专属上下文：仅在处理同名 change 时加载 `.ai-sdd/context/changes/{change-name}/README.md`
 
-- 抛出：`throw new BusinessException(ErrorCode.XXX, "描述信息")`
-- **禁止** `throw new RuntimeException(...)` —— 必须用 `BusinessException`
-- 全局异常处理器 `GlobalExceptionHandler` 统一返回 HTTP 200 + `Result.error(code, message)`
-- `catch (BusinessException e) { throw e; }` 保留业务异常原样抛出
+OpenSpec 阶段任务必须遵循 `openspec/config.yaml`、对应阶段 checklist/template，以及 context-index 命中的上下文。
 
----
+## GitNexus 硬规则
 
-## 五、限流组件
+- 所有 GitNexus 工具调用必须指定正确 `repo` 参数。
+- 大型仓库拆分并用 group 组织时，先用 `gitnexus_group_list({})` 判断；存在 group 则 `repo` 用 `@groupName` 或 `@groupName/memberPath`，否则用单仓索引名。
+- 编辑任何函数、类、方法或共享符号前，必须运行 impact analysis 并报告影响范围。
+- 完成变更后、提交前，必须运行 `gitnexus_detect_changes({repo: "..."})` 验证变更范围。
+- impact 返回 HIGH 或 CRITICAL 风险时，必须警告用户并处理直接依赖者。
+- 重命名必须使用 `gitnexus_rename`，禁止文本查找替换式重命名。
 
-```java
-// 每个 @RateLimit 对应一个维度，各自独立的 count/interval/timeUnit
-@RateLimit(dimension = RateLimit.Dimension.GLOBAL, count = 10)
-@RateLimit(dimension = RateLimit.Dimension.IP, count = 10)
-public Result<QueryResponse> queryKnowledgeBase(...) { ... }
-```
+详细调试、重构、资源、示例和索引刷新规则见 `.ai-sdd/context/sdd/GitNexus使用规则（gitnexus-rules）.md`。
 
-- 注解：`@Repeatable`，AOP 切面 `RateLimitAspect` 逐条执行单 key Lua 脚本
-- Lua 脚本：`resources/scripts/rate_limit_single.lua`，滑动时间窗口
-- Redis Key 设计：`ratelimit:{ClassName:MethodName}:dimension`（Hash Tag 分组）
-- 维度：`GLOBAL`（全局限流）、`IP`（按 IP）、`USER`（按用户）
+## Self-Check
 
----
+完成代码或制品变更前确认：
 
-## 六、异步任务（Redis Stream）
+1. 所有 GitNexus 调用都指定了正确 `repo`。
+2. 修改现有符号前已运行 impact，且未忽略 HIGH/CRITICAL 风险。
+3. 完成后已运行 detect_changes 验证范围。
+4. SDD/OpenSpec 产物已按 `stage-end` checklist 自检。
 
-使用 `AbstractStreamProducer` / `AbstractStreamConsumer` 模板：
+<!-- gitnexus:start -->
+# GitNexus — Code Intelligence
 
-```java
-// 生产者
-public class VectorizeStreamProducer extends AbstractStreamProducer<KnowledgeBaseTask> { ... }
+This project is indexed by GitNexus as **InterviewGuide** (4491 symbols, 9889 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
-// 消费者
-public class VectorizeStreamConsumer extends AbstractStreamConsumer<KnowledgeBaseTask> { ... }
-```
+> Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 
-- 三个管道：知识库向量化、简历分析、面试评估
-- 常量定义在 `AsyncTaskStreamConstants`
-- 消费者实现 `processMessage()` 方法
-- **失败重试**：最大 3 次，超过后标记 FAILED
-- **实体删除**：异步处理前校验实体是否存在，不存在直接 ACK 丢弃
+## Always Do
 
----
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows. For regression review, compare against the default branch: `detect_changes({scope: "compare", base_ref: "main"})`.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- When exploring unfamiliar code, use `query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
+- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `context({name: "symbolName"})`.
 
-## 七、AI 服务调用
+## Never Do
 
-### LLM Provider
+- NEVER edit a function, class, or method without first running `impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit changes without running `detect_changes()` to check affected scope.
 
-```java
-// 统一通过 Registry 获取，支持多 Provider 路由
-ChatClient chatClient = llmProviderRegistry.getChatClientOrDefault(provider);
-```
+## Resources
 
-- 配置：`app.ai.providers.{providerId}.baseUrl/apiKey/model`
-- 默认 Provider：`app.ai.default-provider`
+| Resource | Use for |
+|----------|---------|
+| `gitnexus://repo/InterviewGuide/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/InterviewGuide/clusters` | All functional areas |
+| `gitnexus://repo/InterviewGuide/processes` | All execution flows |
+| `gitnexus://repo/InterviewGuide/process/{name}` | Step-by-step execution trace |
 
-### 结构化输出
-
-```java
-// 使用 StructuredOutputInvoker 做重试包装
-String result = structuredOutputInvoker.invokeStructuredOutput(prompt, ChatClient, outputConverter);
-```
-
-### Prompt 模板
-
-- 存放在 `resources/prompts/`，使用 StringTemplate（`.st`）格式
-- 语音面试角色模板：`prompts/voice-interview/*.st`
-
----
-
-## 八、格式与命名
-
-- **2 空格缩进**，列限制 100 字符
-- 类名 UpperCamelCase，方法名 lowerCamelCase，常量 UPPER_SNAKE_CASE
-- **禁止通配符导入**
-- 优先 `record` 作为不可变数据载体
-- 使用现代 Java 特性：`switch` 表达式、pattern matching `instanceof`、text blocks
-- 避免内联全限定类名（用 import 代替）
-
----
-
-## 九、事务规则
-
-- `@Transactional` 放 Service 层
-- **禁止**在事务方法内调用外部 API（LLM 调用、S3 上传等）
-- **禁止**同类内部调用 `@Transactional` 方法（AOP 代理不生效）
-- 保持事务范围最小
-
----
-
-## 十、日志规范
-
-- 使用 SLF4J（`@Slf4j`）
-- 结构化日志：`log.info("Session created: sessionId={}, role={}", id, role)`
-- 异常作为最后一个参数：`log.error("Evaluation failed: sessionId={}", id, e)`
-- **禁止** `log.error("Error: {}", e.getMessage())`（丢失堆栈）
-
----
-
-## 十一、数据库
-
-- PostgreSQL + pgvector（向量搜索，1024 维 COSINE）
-- JPA 实体使用 `@Data`、`@Builder`、`@NoArgsConstructor`、`@AllArgsConstructor`
-- `ddl-auto` 开发环境 `update`，生产环境 `false`（表结构由 JPA Entity 注解驱动，无需手动迁移）
-
----
-
-## 十二、配置管理
-
-- 配置文件：`application.yml` + `.env`（通过 `spring.config.import`）
-- 敏感信息（API Key、数据库密码）放 `.env`，不入版本控制
-- 业务配置用 `@ConfigurationProperties`（如 `VoiceInterviewProperties`、`AppConfigProperties`）
-- **禁止** `@Value` 散落在 Service 中（集中到 Properties 类）
-
----
-
-## 十三、测试
-
-- JUnit 5 + Mockito + AssertJ
-- `@DisplayName` 中文描述测试意图
-- `@Nested` 按功能分组测试
-- 集成测试用 H2 内存数据库（`application-test.yml`）
-- 限流测试需要真实 Redis
-
----
-
-## 速查：禁止清单
-
-| 禁止项 | 原因 |
-|--------|------|
-| `throw new RuntimeException(...)` | 绕过全局异常处理，用 `BusinessException` |
-| 直接返回 Entity 给前端 | 暴露内部结构 |
-| `@Value` 散落在 Service 中 | 配置应集中到 `@ConfigurationProperties` |
-| 内联全限定类名（`org.springframework...`） | 用 import 代替 |
-| 事务内调用外部 API（LLM、S3） | 占用 DB 连接 |
-| 同类内部调用 `@Transactional` | AOP 代理不生效 |
-| `catch (Exception e) {}` 静默忽略 | 隐藏错误 |
-| 循环调用 DB | 改用批量操作 |
-| 硬编码密钥 | 安全风险 |
-| `Executors.newXxxThreadPool()` | OOM 风险，用 `ThreadPoolExecutor` |
+## CLI
+
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+
+<!-- gitnexus:end -->

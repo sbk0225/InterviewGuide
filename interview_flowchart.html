@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模拟面试管理流程图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #ffffff;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #333;
+        }
+        .mermaid-container {
+            width: 100%;
+            max-width: 700px;
+            overflow-x: auto;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>模拟面试管理流程图</h1>
+    <div class="mermaid-container">
+        <div class="mermaid">
+flowchart TD
+    A[开始] --> B[新增面试会话]
+    B --> C[选择面试主题]
+    C --> D[选择难度级别]
+    D --> E{是否关联简历}
+    E -->|是| F[选择简历]
+    E -->|否| G[设置题目数量]
+    F --> G
+    G --> H[AI生成面试题目]
+    H --> I{出题是否成功}
+    I -->|否| J[操作失败]
+    J --> A
+    I -->|是| K[进入面试]
+    K --> L[获取当前问题]
+    L --> M[用户作答]
+    M --> N[提交答案]
+    N --> O{是否最后一题}
+    O -->|否| P[更新当前问题索引]
+    P --> L
+    O -->|是| Q[结束面试]
+    Q --> R[异步评估答案]
+    R --> S{评估是否成功}
+    S -->|否| T[记录错误信息]
+    T --> U[生成面试报告]
+    S -->|是| U
+    U --> V[操作成功]
+    V --> W[结束]
+        </div>
+    </div>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'linear'
+            }
+        });
+    </script>
+</body>
+</html>

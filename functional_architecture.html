@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI面试平台功能架构设计图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #ffffff;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .node {
+            border: 1px solid #000;
+            text-align: center;
+            background-color: #ffffff;
+            font-size: 14px;
+        }
+        .node-top {
+            width: 700px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .module-layer {
+            display: flex;
+            gap: 30px;
+        }
+        .module-node {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        .subfunction-layer {
+            display: flex;
+            gap: 12px;
+        }
+        .subfunction-node {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            padding: 12px 4px;
+            font-size: 12px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.8;
+        }
+        .connector-horizontal-top {
+            height: 1px;
+            background-color: #000;
+            width: 700px;
+        }
+        .connector-tree-group {
+            display: flex;
+            gap: 12px;
+        }
+        .connector-tree-item {
+            width: 1px;
+            background-color: #000;
+            height: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="node node-top">基于Spring Boot的AI面试平台</div>
+        
+        <div class="connector-horizontal-top"></div>
+        
+        <div class="module-layer">
+            <div class="node module-node">简历管理</div>
+            <div class="node module-node">模拟面试</div>
+            <div class="node module-node">知识库管理</div>
+            <div class="node module-node">面试日程</div>
+            <div class="node module-node">语音面试</div>
+            <div class="node module-node">Provider管理</div>
+        </div>
+        
+        <div class="connector-tree-group">
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+            <div class="connector-tree-item"></div>
+        </div>
+        
+        <div class="subfunction-layer">
+            <div class="node subfunction-node">简历上传管理</div>
+            <div class="node subfunction-node">简历解析服务</div>
+            <div class="node subfunction-node">AI评分服务</div>
+            <div class="node subfunction-node">简历历史查询</div>
+            <div class="node subfunction-node">简历去重删除</div>
+            
+            <div class="node subfunction-node">面试会话管理</div>
+            <div class="node subfunction-node">AI出题服务</div>
+            <div class="node subfunction-node">答题评估服务</div>
+            <div class="node subfunction-node">面试报告导出</div>
+            <div class="node subfunction-node">面试历史记录</div>
+            
+            <div class="node subfunction-node">文档上传管理</div>
+            <div class="node subfunction-node">文档解析服务</div>
+            <div class="node subfunction-node">向量化服务</div>
+            <div class="node subfunction-node">RAG查询服务</div>
+            <div class="node subfunction-node">聊天会话管理</div>
+            
+            <div class="node subfunction-node">日程日历管理</div>
+            <div class="node subfunction-node">AI解析邀请</div>
+            <div class="node subfunction-node">状态自动更新</div>
+            
+            <div class="node subfunction-node">实时通话</div>
+            <div class="node subfunction-node">ASR识别</div>
+            <div class="node subfunction-node">TTS合成</div>
+            <div class="node subfunction-node">多轮评估服务</div>
+            
+            <div class="node subfunction-node">Provider注册</div>
+            <div class="node subfunction-node">配置管理</div>
+            <div class="node subfunction-node">API密钥加密</div>
+        </div>
+    </div>
+</body>
+</html>

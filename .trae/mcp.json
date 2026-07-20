@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "aispec": {
+      "command": "aispec",
+      "args": ["mcp", "start"]
+    },
+    "gitnexus": {
+      "command": "gitnexus",
+      "args": ["mcp"]
+    }
+  }
+}

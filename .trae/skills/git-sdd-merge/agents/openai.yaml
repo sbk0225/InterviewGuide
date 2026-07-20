@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Merge"
+  short_description: "Merge an approved SDD pull request and sync main"
+  default_prompt: "Use $git-sdd-merge to merge an approved SDD pull request and synchronize main."

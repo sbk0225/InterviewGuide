@@ -1,0 +1,87 @@
+# =============================================================================
+# project-profile.yaml  (V2.1)
+# AI 面试平台 - SDD 项目画像
+# 由 ai-sdd-init Phase 3 生成
+# =============================================================================
+schema_version: "2.1"
+schema_changelog_ack: "2.1-008"
+
+sdd:
+  design-mode: direct
+
+project:
+  name: "interview-guide"
+  display_name: "AI 面试平台"
+  description: "AI 驱动的模拟面试平台，支持简历管理、AI 出题、答题评估、知识库 RAG 查询、语音面试等功能"
+
+repositories:
+  - name: "app"
+    path: "app"
+    type: "backend"
+    language: "java"
+    framework: "HTTP/SpringBoot"
+    display_name: "后端服务"
+    center_type: "BSV"
+    role: "AI 面试平台后端服务，提供 REST API 和 WebSocket 支持"
+
+  - name: "frontend"
+    path: "frontend"
+    type: "frontend-pc"
+    language: "javascript"
+    framework: "React"
+    display_name: "前端页面"
+
+architecture:
+  backend_layers:
+    - name: "数据库层"
+      alias: "DB"
+      kind: "db"
+    - name: "实体层"
+      alias: "Entity"
+      kind: "entity"
+    - name: "数据访问层"
+      alias: "Repository"
+      kind: "dao"
+    - name: "业务逻辑层"
+      alias: "Service"
+      kind: "service"
+    - name: "控制器层"
+      alias: "Controller"
+      kind: "gateway"
+
+  build_tool: "gradle"
+  test_framework: "JUnit 5"
+
+tools:
+  context_search_mcp:
+    available: true
+    mode: "stdio"
+
+  api_registry_mcp:
+    endpoint: ""
+
+  gitnexus:
+    available: true
+    mode: "stdio"
+
+  mcp_clients:
+    copilot: false
+    cursor: false
+    qoder: false
+    claude: false
+    opencode: false
+    trae: true
+
+paths:
+  ddl_directory:          ".ai-sdd/artifacts/changes/{change-name}/sql/"
+  db_config_location:     ".ai-sdd/artifacts/changes/{change-name}/db/"
+  e2e_directory:          ".ai-sdd/artifacts/changes/{change-name}/e2e/"
+  test_source_directory:  ".ai-sdd/artifacts/changes/{change-name}/test-sources/{repo}/"
+  test_cases_directory:   ".ai-sdd/artifacts/changes/{change-name}/test-cases/{repo}/"
+  test_data_directory:    ".ai-sdd/artifacts/changes/{change-name}/test-data/{repo}/"
+  test_runner_directory:  ".ai-sdd/artifacts/changes/{change-name}/runners/{repo}/"
+  test_report_directory:  ".ai-sdd/artifacts/changes/{change-name}/reports/{repo}/"
+
+database:
+  type: "postgresql"
+  charset: "UTF-8"

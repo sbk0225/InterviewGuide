@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD PR Pack"
+  short_description: "Generate complete materials for an SDD pull request"
+  default_prompt: "Use $git-sdd-pr-pack to generate the title and body for the current SDD pull request."

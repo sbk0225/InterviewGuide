@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git SDD Guest Clone"
+  short_description: "Clone and validate an SDD maintainer workspace"
+  default_prompt: "Use $git-sdd-guest-clone to clone and verify a maintainer SDD workspace."

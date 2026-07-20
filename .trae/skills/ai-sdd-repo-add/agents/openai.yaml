@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI SDD Add Repo"
+  short_description: "Add a repository to an SDD workspace"
+  default_prompt: "Use $ai-sdd-repo-add to add a new code repository directory to this SDD workspace."
