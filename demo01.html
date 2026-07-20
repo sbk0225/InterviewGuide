@@ -5,189 +5,430 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI 面试平台 - 项目介绍</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: #f0f2f5;
-            color: #1a1a2e;
-            line-height: 1.6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0f0f1a;
+            color: #e2e8f0;
+            line-height: 1.7;
+            overflow-x: hidden;
         }
+
+        /* ===== Hero ===== */
         .hero {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff;
-            padding: 60px 40px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
+            padding: 40px 24px;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1a3e 0%, #0f0f1a 70%);
+            overflow: hidden;
         }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 12px; letter-spacing: 2px; }
-        .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
-        .section { margin-bottom: 48px; }
-        .section h2 {
-            font-size: 1.6rem;
-            margin-bottom: 20px;
-            padding-left: 14px;
-            border-left: 4px solid #667eea;
-            color: #1a1a2e;
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg at 50% 50%, transparent 0%, rgba(102, 126, 234, 0.06) 25%, transparent 50%, rgba(118, 75, 162, 0.06) 75%, transparent 100%);
+            animation: rotate 30s linear infinite;
         }
-        .section h3 {
-            font-size: 1.15rem;
-            margin: 20px 0 10px;
-            color: #444;
+        @keyframes rotate { to { transform: rotate(360deg); } }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
         }
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-            margin-bottom: 20px;
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 40%, #c4b5fd 70%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            line-height: 1.15;
         }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .hero p {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto 32px;
+            line-height: 1.8;
+        }
+        .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .hero-tags span {
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #94a3b8;
+            transition: all 0.3s;
+        }
+        .hero-tags span:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+            color: #a5b4fc;
+            transform: translateY(-2px);
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            animation: bounce 2s infinite;
+        }
+        .scroll-indicator .arrow {
+            width: 20px; height: 20px;
+            border-right: 2px solid #475569;
+            border-bottom: 2px solid #475569;
+            transform: rotate(45deg);
+        }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+        /* ===== Container ===== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 80px 24px; }
+
+        /* ===== Section ===== */
+        .section { margin-bottom: 80px; }
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .section-header .label {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: rgba(102, 126, 234, 0.1);
+            color: #818cf8;
+            margin-bottom: 12px;
+        }
+        .section-header h2 {
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+            font-weight: 700;
+            color: #f1f5f9;
+            letter-spacing: -0.5px;
+        }
+        .section-header p {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* ===== Cards ===== */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.02) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+        .glass-card:hover {
+            border-color: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(102, 126, 234, 0.08);
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.06) 0%, rgba(118, 75, 162, 0.06) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .highlight-card:hover {
+            border-color: rgba(102, 126, 234, 0.25);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.1);
+        }
+
+        /* ===== Grid ===== */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
         .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
-        .tag {
-            display: inline-block;
-            background: #eef2ff;
-            color: #4f46e5;
-            padding: 2px 10px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            margin: 2px 4px 2px 0;
+
+        /* ===== Architecture Diagram ===== */
+        .arch-wrapper {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 48px 32px;
+            position: relative;
+            overflow: hidden;
         }
-        .tag-tech { background: #e0f2fe; color: #0369a1; }
-        .tag-layer { background: #fef3c7; color: #92400e; }
-        .module-card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
-            border-top: 3px solid #667eea;
-        }
-        .module-card h4 { font-size: 1rem; margin-bottom: 8px; color: #1a1a2e; }
-        .module-card p { font-size: 0.9rem; color: #555; }
-        .module-card .file-list {
-            margin-top: 10px;
-            font-size: 0.82rem;
-            color: #666;
-        }
-        .module-card .file-list span {
-            display: inline-block;
-            background: #f5f5f5;
-            padding: 1px 6px;
-            border-radius: 3px;
-            margin: 2px 2px;
-            font-family: 'Consolas', 'Courier New', monospace;
-        }
-        .arch-diagram {
-            background: #fff;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-            text-align: center;
+        .arch-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 1px; height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(102, 126, 234, 0.15), transparent);
         }
         .arch-layer {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 0;
+            position: relative;
+            z-index: 1;
         }
-        .arch-box {
-            display: inline-block;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            min-width: 180px;
-        }
-        .arch-box.frontend { background: #dbeafe; color: #1e40af; }
-        .arch-box.bff { background: #e0e7ff; color: #3730a3; }
-        .arch-box.biz { background: #ede9fe; color: #5b21b6; }
-        .arch-box.data { background: #fce7f3; color: #9d174d; }
-        .arch-box.ext { background: #fef3c7; color: #92400e; }
-        .arch-arrow { color: #999; font-size: 1.2rem; }
         .arch-row {
             display: flex;
             justify-content: center;
-            gap: 40px;
             flex-wrap: wrap;
-            margin: 6px 0;
+            gap: 16px;
         }
-        .arch-row .arch-box { min-width: 140px; }
+        .arch-box {
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        .arch-box:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .arch-box.frontend {
+            background: linear-gradient(135deg, #1e3a5f, #1a365d);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .arch-box.frontend:hover { border-color: rgba(59, 130, 246, 0.4); }
+        .arch-box.bff {
+            background: linear-gradient(135deg, #1e1b4b, #2e1065);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        .arch-box.bff:hover { border-color: rgba(139, 92, 246, 0.4); }
+        .arch-box.biz {
+            background: linear-gradient(135deg, #1c1917, #292524);
+            color: #fcd34d;
+            border: 1px solid rgba(251, 191, 36, 0.15);
+        }
+        .arch-box.biz:hover { border-color: rgba(251, 191, 36, 0.3); }
+        .arch-box.data {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #67e8f9;
+            border: 1px solid rgba(103, 232, 249, 0.15);
+        }
+        .arch-box.data:hover { border-color: rgba(103, 232, 249, 0.3); }
+        .arch-box.ext {
+            background: linear-gradient(135deg, #1a1a1a, #2d1b1b);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.15);
+        }
+        .arch-box.ext:hover { border-color: rgba(248, 113, 113, 0.3); }
+        .arch-arrow {
+            color: #475569;
+            font-size: 1rem;
+            padding: 8px 0;
+            letter-spacing: 4px;
+        }
+
+        /* ===== Table ===== */
+        .table-wrap { overflow-x: auto; }
         table {
             width: 100%;
             border-collapse: collapse;
             font-size: 0.9rem;
         }
         table th {
-            background: #f8fafc;
-            padding: 10px 12px;
+            padding: 12px 16px;
             text-align: left;
             font-weight: 600;
-            border-bottom: 2px solid #e2e8f0;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         table td {
-            padding: 9px 12px;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            color: #cbd5e1;
         }
-        table tr:hover td { background: #fafafa; }
+        table tr:hover td { background: rgba(255,255,255,0.02); }
+        table code {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #a5b4fc;
+        }
+
+        /* ===== Module Card ===== */
+        .module-card h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .module-card h4 .accent {
+            display: inline-block;
+            width: 4px; height: 18px;
+            border-radius: 2px;
+            background: linear-gradient(to bottom, #818cf8, #a78bfa);
+        }
+        .module-card p {
+            font-size: 0.88rem;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .module-card .files {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .module-card .files span {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #64748b;
+        }
+
+        /* ===== Badge ===== */
         .badge {
             display: inline-block;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 0.78rem;
-            font-weight: 500;
+            padding: 3px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
         }
-        .badge.java { background: #fef3c7; color: #92400e; }
-        .badge.ts { background: #dbeafe; color: #1e40af; }
-        .badge.spring { background: #dcfce7; color: #166534; }
-        .badge.react { background: #e0e7ff; color: #3730a3; }
-        .badge.db { background: #fce7f3; color: #9d174d; }
-        .badge.mid { background: #f0fdf4; color: #15803d; }
+        .badge.java { background: rgba(251, 191, 36, 0.1); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.15); }
+        .badge.react { background: rgba(59, 130, 246, 0.1); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.15); }
+        .badge.spring { background: rgba(34, 197, 94, 0.1); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.15); }
+        .badge.db { background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.15); }
+        .badge.mid { background: rgba(103, 232, 249, 0.1); color: #67e8f9; border: 1px solid rgba(103, 232, 249, 0.15); }
+
+        /* ===== Feature Card ===== */
+        .feature-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.15);
+        }
+
+        /* ===== Footer ===== */
         .footer {
             text-align: center;
-            padding: 30px;
-            color: #888;
+            padding: 48px 24px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            color: #475569;
             font-size: 0.85rem;
         }
-        @media (max-width: 768px) {
+        .footer a { color: #818cf8; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 900px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+            .container { padding: 48px 16px; }
+            .section { margin-bottom: 56px; }
+        }
+        @media (max-width: 600px) {
             .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-            .hero h1 { font-size: 1.8rem; }
-            .hero { padding: 40px 20px; }
+            .hero h1 { font-size: 2rem; }
+            .arch-box { min-width: 120px; font-size: 0.8rem; padding: 10px 16px; }
+            .arch-wrapper { padding: 32px 16px; }
+            .glass-card, .highlight-card { padding: 20px; }
         }
     </style>
 </head>
 <body>
 
-<div class="hero">
-    <h1>AI Interview Platform</h1>
-    <p>AI 面试平台 — 基于大语言模型的智能面试系统，支持文字面试、语音面试、简历分析、知识库 RAG 问答等核心能力。</p>
-</div>
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">✦ &nbsp;规格驱动开发 · SDD</div>
+        <h1>AI Interview Platform</h1>
+        <p>基于大语言模型的智能面试系统，融合 RAG 知识库、语音交互、简历分析于一体，为企业提供全流程自动化面试解决方案。</p>
+        <div class="hero-tags">
+            <span>Java 21</span>
+            <span>Spring Boot 4.0</span>
+            <span>Spring AI 2.0</span>
+            <span>React 18</span>
+            <span>TypeScript</span>
+            <span>PostgreSQL + pgvector</span>
+            <span>Redis</span>
+            <span>WebSocket</span>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <span>向下滚动</span>
+        <div class="arrow"></div>
+    </div>
+</section>
 
 <div class="container">
 
-    <!-- 项目简介 -->
-    <div class="section">
-        <h2>项目简介</h2>
-        <div class="card">
-            <p style="margin-bottom: 14px;">AI 面试平台是一个面向企业招聘场景的智能面试系统，利用大语言模型（LLM）实现自动化面试流程，涵盖简历解析、智能问答、面试评估、语音交互等完整环节。</p>
-            <div style="margin-top: 12px;">
-                <span class="tag tag-tech">Java 21</span>
-                <span class="tag tag-tech">Spring Boot 4.0</span>
-                <span class="tag tag-tech">Spring AI 2.0</span>
-                <span class="tag tag-tech">React 18</span>
-                <span class="tag tag-tech">TypeScript</span>
-                <span class="tag tag-tech">Vite</span>
-                <span class="tag tag-tech">PostgreSQL</span>
-                <span class="tag tag-tech">pgvector</span>
-                <span class="tag tag-tech">Redis</span>
-                <span class="tag tag-tech">Tailwind CSS</span>
-            </div>
+    <!-- ===== 项目简介 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Overview</div>
+            <h2>项目简介</h2>
+            <p>从简历解析到智能面试，从知识库到语音交互，一站式 AI 面试平台</p>
         </div>
-    </div>
+        <div class="glass-card">
+            <p style="color: #94a3b8; font-size: 1rem; line-height: 1.9;">
+                AI 面试平台是一个面向企业招聘场景的智能面试系统，利用大语言模型（LLM）实现自动化面试全流程。
+                系统支持<strong style="color: #e2e8f0;">文字面试</strong>、<strong style="color: #e2e8f0;">语音面试</strong>、
+                <strong style="color: #e2e8f0;">简历智能解析</strong>、<strong style="color: #e2e8f0;">RAG 知识库问答</strong>等核心能力，
+                后端采用 Spring Boot 4.0 + Java 21 构建，前端基于 React 18 + TypeScript，数据库使用 PostgreSQL 并集成 pgvector 实现向量检索。
+            </p>
+        </div>
+    </section>
 
-    <!-- 系统架构 -->
-    <div class="section">
-        <h2>系统架构</h2>
-        <div class="arch-diagram">
+    <!-- ===== 系统架构 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Architecture</div>
+            <h2>系统架构</h2>
+            <p>分层解耦，职责清晰，灵活扩展</p>
+        </div>
+        <div class="arch-wrapper">
             <div class="arch-layer">
                 <div class="arch-row">
                     <div class="arch-box frontend">前端应用 (React)</div>
@@ -201,12 +442,12 @@
                     <div class="arch-box biz">面试模块</div>
                     <div class="arch-box biz">简历模块</div>
                     <div class="arch-box biz">知识库模块</div>
-                    <div class="arch-box biz">语音面试模块</div>
+                    <div class="arch-box biz">语音面试</div>
                     <div class="arch-box biz">LLM 管理</div>
                 </div>
                 <div class="arch-arrow">↓</div>
                 <div class="arch-row">
-                    <div class="arch-box data">PostgreSQL (pgvector)</div>
+                    <div class="arch-box data">PostgreSQL + pgvector</div>
                     <div class="arch-box data">Redis 缓存</div>
                     <div class="arch-box data">S3 对象存储</div>
                 </div>
@@ -215,50 +456,60 @@
                     <div class="arch-box ext">LLM 提供商 (OpenAI / 通义 / 其他)</div>
                 </div>
             </div>
-            <p style="margin-top: 20px; color: #888; font-size: 0.85rem;">前端 → 页面服务 → 业务服务 → 数据层 → 外部 LLM 集成</p>
         </div>
-    </div>
+    </section>
 
-    <!-- 技术栈 -->
-    <div class="section">
-        <h2>技术栈</h2>
+    <!-- ===== 技术栈 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Tech Stack</div>
+            <h2>技术栈</h2>
+            <p>现代技术体系，保障系统高性能与可维护性</p>
+        </div>
         <div class="grid-2">
-            <div class="card">
-                <h3>后端</h3>
-                <table>
-                    <tr><td>语言</td><td>Java 21</td></tr>
-                    <tr><td>框架</td><td>Spring Boot 4.0, Spring Data JPA, Spring WebSocket</td></tr>
-                    <tr><td>AI</td><td>Spring AI 2.0, 结构化输出, LLM 抽象层</td></tr>
-                    <tr><td>数据库</td><td>PostgreSQL + pgvector (向量检索)</td></tr>
-                    <tr><td>缓存</td><td>Redis</td></tr>
-                    <tr><td>存储</td><td>S3 对象存储 (文件/简历/文档)</td></tr>
-                    <tr><td>构建</td><td>Gradle</td></tr>
-                </table>
+            <div class="glass-card">
+                <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; color: #f1f5f9;">后端技术</h3>
+                <div class="table-wrap">
+                    <table>
+                        <tr><td style="width: 35%; color: #94a3b8;">语言</td><td>Java 21</td></tr>
+                        <tr><td style="color: #94a3b8;">框架</td><td>Spring Boot 4.0 · Spring Data JPA · Spring WebSocket</td></tr>
+                        <tr><td style="color: #94a3b8;">AI 能力</td><td>Spring AI 2.0 · 结构化输出 · LLM 抽象层</td></tr>
+                        <tr><td style="color: #94a3b8;">数据库</td><td>PostgreSQL + pgvector（向量检索）</td></tr>
+                        <tr><td style="color: #94a3b8;">缓存</td><td>Redis</td></tr>
+                        <tr><td style="color: #94a3b8;">对象存储</td><td>S3 兼容（文件 / 简历 / 文档）</td></tr>
+                        <tr><td style="color: #94a3b8;">构建工具</td><td>Gradle</td></tr>
+                    </table>
+                </div>
             </div>
-            <div class="card">
-                <h3>前端</h3>
-                <table>
-                    <tr><td>语言</td><td>TypeScript</td></tr>
-                    <tr><td>框架</td><td>React 18</td></tr>
-                    <tr><td>构建</td><td>Vite</td></tr>
-                    <tr><td>样式</td><td>Tailwind CSS</td></tr>
-                    <tr><td>路由</td><td>React Router v7</td></tr>
-                    <tr><td>HTTP</td><td>Axios</td></tr>
-                    <tr><td>图表</td><td>Recharts, Framer Motion</td></tr>
-                    <tr><td>其他</td><td>React Markdown, React Syntax Highlighter</td></tr>
-                </table>
+            <div class="glass-card">
+                <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; color: #f1f5f9;">前端技术</h3>
+                <div class="table-wrap">
+                    <table>
+                        <tr><td style="width: 35%; color: #94a3b8;">语言</td><td>TypeScript</td></tr>
+                        <tr><td style="color: #94a3b8;">框架</td><td>React 18</td></tr>
+                        <tr><td style="color: #94a3b8;">构建工具</td><td>Vite</td></tr>
+                        <tr><td style="color: #94a3b8;">样式方案</td><td>Tailwind CSS</td></tr>
+                        <tr><td style="color: #94a3b8;">路由</td><td>React Router v7</td></tr>
+                        <tr><td style="color: #94a3b8;">HTTP 客户端</td><td>Axios</td></tr>
+                        <tr><td style="color: #94a3b8;">可视化</td><td>Recharts · Framer Motion · React Markdown</td></tr>
+                    </table>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 后端模块 -->
-    <div class="section">
-        <h2>后端模块</h2>
+    <!-- ===== 后端模块 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Backend Modules</div>
+            <h2>后端模块</h2>
+            <p>六大核心模块，覆盖面试全流程</p>
+        </div>
         <div class="grid-2">
-            <div class="module-card">
-                <h4>面试模块 (interview)</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>面试模块 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">interview</span></h4>
                 <p>面试会话管理、题目生成、答案提交与评估、历史记录</p>
-                <div class="file-list">
+                <div class="files">
                     <span>InterviewController</span>
                     <span>InterviewSessionService</span>
                     <span>InterviewQuestionService</span>
@@ -266,20 +517,20 @@
                     <span>EvaluateStreamConsumer</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>面试排期 (interviewschedule)</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>面试排期 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">interviewschedule</span></h4>
                 <p>面试安排、日程管理、状态推进与定时更新</p>
-                <div class="file-list">
+                <div class="files">
                     <span>InterviewScheduleController</span>
                     <span>InterviewScheduleService</span>
                     <span>ScheduleStatusUpdater</span>
                     <span>InterviewParseService</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>知识库 (knowledgebase)</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>知识库 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">knowledgebase</span></h4>
                 <p>文档上传解析、向量化存储、RAG 检索问答、知识库管理</p>
-                <div class="file-list">
+                <div class="files">
                     <span>KnowledgeBaseController</span>
                     <span>RagChatController</span>
                     <span>KnowledgeBaseParseService</span>
@@ -287,10 +538,10 @@
                     <span>KnowledgeBaseQueryService</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>简历 (resume)</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>简历模块 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">resume</span></h4>
                 <p>简历上传解析、AI 分析评分、简历库管理、详情查看</p>
-                <div class="file-list">
+                <div class="files">
                     <span>ResumeController</span>
                     <span>ResumeParseService</span>
                     <span>ResumeGradingService</span>
@@ -298,10 +549,10 @@
                     <span>AnalyzeStreamConsumer</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>语音面试 (voiceinterview)</h4>
-                <p>语音面试会话、实时语音识别 (ASR)、语音合成 (TTS)、WebSocket 通信</p>
-                <div class="file-list">
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>语音面试 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">voiceinterview</span></h4>
+                <p>语音面试会话、实时 ASR 识别、TTS 合成、WebSocket 通信</p>
+                <div class="files">
                     <span>VoiceInterviewWebSocketHandler</span>
                     <span>QwenAsrService</span>
                     <span>QwenTtsService</span>
@@ -309,10 +560,10 @@
                     <span>VoiceInterviewEvaluationService</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>LLM 提供商管理 (llmprovider)</h4>
-                <p>多 LLM 提供商配置管理、API Key 加密、提供商切换与测试</p>
-                <div class="file-list">
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>LLM 提供商管理 <span style="font-weight:400; color:#64748b; font-size:0.85rem;">llmprovider</span></h4>
+                <p>多 LLM 提供商配置管理、API Key 加密、提供商切换与连通性测试</p>
+                <div class="files">
                     <span>LlmProviderController</span>
                     <span>LlmProviderConfigService</span>
                     <span>ApiKeyEncryptionService</span>
@@ -320,155 +571,177 @@
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 前端页面 -->
-    <div class="section">
-        <h2>前端页面</h2>
+    <!-- ===== 前端页面 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Frontend Pages</div>
+            <h2>前端页面</h2>
+            <p>精心设计的交互界面，覆盖面试全部场景</p>
+        </div>
         <div class="grid-3">
-            <div class="module-card">
-                <h4>面试中心</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>面试中心</h4>
                 <p>面试交互主界面，支持实时对话、题目展示、答案提交</p>
-                <div class="file-list">
+                <div class="files">
                     <span>InterviewPage</span>
                     <span>InterviewHubPage</span>
                     <span>InterviewPanel</span>
                     <span>InterviewChatPanel</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>面试排期</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>面试排期</h4>
                 <p>日历视图、面试安排、列表管理</p>
-                <div class="file-list">
+                <div class="files">
                     <span>InterviewSchedulePage</span>
                     <span>ScheduleCalendar</span>
                     <span>ScheduleList</span>
                     <span>InterviewFormModal</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>知识库管理</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>知识库管理</h4>
                 <p>文档上传、知识库管理、RAG 智能问答</p>
-                <div class="file-list">
+                <div class="files">
                     <span>KnowledgeBaseManagePage</span>
                     <span>KnowledgeBaseUploadPage</span>
                     <span>KnowledgeBaseQueryPage</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>简历管理</h4>
-                <p>简历上传、分析报告、评分详情</p>
-                <div class="file-list">
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>简历管理</h4>
+                <p>简历上传、AI 分析报告、评分详情</p>
+                <div class="files">
                     <span>UploadPage</span>
                     <span>ResumeDetailPage</span>
                     <span>AnalysisPanel</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>语音面试</h4>
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>语音面试</h4>
                 <p>实时语音面试、ASR 字幕、TTS 播放、评估报告</p>
-                <div class="file-list">
+                <div class="files">
                     <span>VoiceInterviewPage</span>
                     <span>VoiceInterviewEvaluationPage</span>
                     <span>AudioRecorder</span>
                     <span>RealtimeSubtitle</span>
                 </div>
             </div>
-            <div class="module-card">
-                <h4>设置与历史</h4>
-                <p>LLM 提供商配置、面试历史记录</p>
-                <div class="file-list">
+            <div class="highlight-card module-card">
+                <h4><span class="accent"></span>设置与历史</h4>
+                <p>LLM 提供商配置、面试历史记录查看</p>
+                <div class="files">
                     <span>SettingsPage</span>
                     <span>HistoryPage</span>
                     <span>InterviewHistoryPage</span>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 项目结构 -->
-    <div class="section">
-        <h2>项目结构</h2>
-        <div class="card">
-            <table>
-                <thead>
-                    <tr><th style="width:25%">目录</th><th style="width:15%">类型</th><th>说明</th></tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>app/</code></td>
-                        <td><span class="badge java">Java 后端</span></td>
-                        <td>Spring Boot 后端服务，提供 REST API 和 WebSocket 支持</td>
-                    </tr>
-                    <tr>
-                        <td><code>frontend/</code></td>
-                        <td><span class="badge react">React 前端</span></td>
-                        <td>React + TypeScript + Vite 前端应用</td>
-                    </tr>
-                    <tr>
-                        <td><code>.ai-sdd/</code></td>
-                        <td><span class="badge mid">SDD 上下文</span></td>
-                        <td>SDD 上下文文档（架构、规范、业务规则、数据模型等）</td>
-                    </tr>
-                    <tr>
-                        <td><code>openspec/</code></td>
-                        <td><span class="badge mid">规格文档</span></td>
-                        <td>OpenSpec 规格驱动开发制品</td>
-                    </tr>
-                    <tr>
-                        <td><code>.trae/</code></td>
-                        <td><span class="badge mid">IDE 配置</span></td>
-                        <td>Trae IDE 配置、指令、技能模板</td>
-                    </tr>
-                </tbody>
-            </table>
+    <!-- ===== 项目结构 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Project Structure</div>
+            <h2>项目结构</h2>
+            <p>清晰的组织结构，便于团队协作与维护</p>
         </div>
-    </div>
+        <div class="glass-card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th style="width:22%">目录</th><th style="width:14%">类型</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>app/</code></td>
+                            <td><span class="badge java">Java 后端</span></td>
+                            <td>Spring Boot 后端服务，提供 REST API 和 WebSocket 支持，包含面试、简历、知识库、语音面试等模块</td>
+                        </tr>
+                        <tr>
+                            <td><code>frontend/</code></td>
+                            <td><span class="badge react">React 前端</span></td>
+                            <td>React + TypeScript + Vite 前端应用，包含面试交互、排期日历、知识库管理、语音面试等页面</td>
+                        </tr>
+                        <tr>
+                            <td><code>.ai-sdd/</code></td>
+                            <td><span class="badge mid">SDD 上下文</span></td>
+                            <td>规格驱动开发上下文文档，包含系统架构、业务规则、数据模型、编码规范、测试策略等</td>
+                        </tr>
+                        <tr>
+                            <td><code>openspec/</code></td>
+                            <td><span class="badge mid">规格文档</span></td>
+                            <td>OpenSpec 规格驱动开发制品，包含变更提案、规格说明、设计文档、任务分解等</td>
+                        </tr>
+                        <tr>
+                            <td><code>.trae/</code></td>
+                            <td><span class="badge mid">IDE 配置</span></td>
+                            <td>Trae IDE 配置，包含 MCP 服务器配置、指令文件、技能模板</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-    <!-- 核心能力 -->
-    <div class="section">
-        <h2>核心能力</h2>
+    <!-- ===== 核心能力 ===== -->
+    <section class="section">
+        <div class="section-header">
+            <div class="label">Capabilities</div>
+            <h2>核心能力</h2>
+            <p>八大核心能力，打造高效智能面试体验</p>
+        </div>
         <div class="grid-4">
-            <div class="module-card">
-                <h4>智能面试</h4>
-                <p>基于 LLM 生成面试题目，实时评估回答质量，支持多轮对话</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">🤖</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">智能面试</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">基于 LLM 生成面试题目，实时评估回答质量，支持多轮对话</p>
             </div>
-            <div class="module-card">
-                <h4>RAG 知识库</h4>
-                <p>上传文档 → 向量化 → 语义检索，面试时可参考知识库内容</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">📚</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">RAG 知识库</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">上传文档 → 向量化 → 语义检索，面试时可参考知识库内容</p>
             </div>
-            <div class="module-card">
-                <h4>语音面试</h4>
-                <p>实时语音识别 (ASR) + 语音合成 (TTS)，支持完整的语音面试流程</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">🎙️</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">语音面试</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">实时 ASR 语音识别 + TTS 语音合成，支持完整语音面试流程</p>
             </div>
-            <div class="module-card">
-                <h4>简历分析</h4>
-                <p>AI 自动解析简历，提取关键信息，生成能力评估报告和评分</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">📄</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">简历分析</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">AI 自动解析简历，提取关键信息，生成能力评估报告和评分</p>
             </div>
-            <div class="module-card">
-                <h4>面试排期</h4>
-                <p>日历视图管理面试安排，支持创建、修改、状态跟踪</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">📅</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">面试排期</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">日历视图管理面试安排，支持创建、修改、状态跟踪</p>
             </div>
-            <div class="module-card">
-                <h4>多 LLM 支持</h4>
-                <p>可配置多个 LLM 提供商，灵活切换，API Key 加密存储</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">🔌</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">多 LLM 支持</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">可配置多个 LLM 提供商，灵活切换，API Key 加密存储</p>
             </div>
-            <div class="module-card">
-                <h4>向量检索</h4>
-                <p>基于 pgvector 的语义检索，支持知识库和面试问题的相似度匹配</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">🔍</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">向量检索</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">基于 pgvector 的语义检索，支持知识库和面试题相似度匹配</p>
             </div>
-            <div class="module-card">
-                <h4>流式响应</h4>
-                <p>面试生成、评估结果均通过流式推送，实时展示，提升体验</p>
+            <div class="highlight-card" style="text-align: center;">
+                <div class="feature-icon" style="margin: 0 auto 12px;">⚡</div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">流式响应</h4>
+                <p style="font-size: 0.82rem; color: #64748b;">面试生成、评估结果均通过流式推送，实时展示，提升体验</p>
             </div>
         </div>
-    </div>
+    </section>
 
 </div>
 
-<div class="footer">
-    AI Interview Platform &copy; 2026 &mdash; 基于规格驱动开发 (SDD) 构建
-</div>
+<footer class="footer">
+    <p>AI Interview Platform &copy; 2026 &mdash; 基于 <a href="#">规格驱动开发 (SDD)</a> 构建</p>
+</footer>
 
 </body>
 </html>
