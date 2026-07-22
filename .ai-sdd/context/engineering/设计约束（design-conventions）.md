@@ -74,6 +74,7 @@
 | 场景 | 设计要求 |
 |---|---|
 | 枚举/参数 | 确认配置来源、刷新机制和默认值策略 |
+| RAG检索参数 | 通过 `@ConfigurationProperties` 集中管理（如 `RagSearchProperties`），配置前缀 `app.rag.search`，包含 topK(默认5)、similarityThreshold(默认0.5)、timeoutMs(默认5000)，通过 `application.yml` 可覆盖 |
 | 权限/菜单 | 使用统一权限模型，不在业务代码中散落判断 |
 | 下游地址/服务码 | 通过配置或常量集中管理，不在流程代码硬编码 |
 | 缓存失效 | 说明更新触发、过期时间和不一致兜底 |
@@ -101,3 +102,27 @@
 | 3 | 分层职责、事务边界、缓存策略和异常口径已说明 |
 | 4 | 涉及共享符号或接口时已做影响分析 |
 | 5 | 人工配置、数据脚本、测试任务和上线验证项已拆出 |
+
+---
+
+## 九、RAG检索设计模式
+
+### 9.1 同步检索 + 超时降级模式
+
+RAG 知识库检索采用同步执行 + `CompletableFuture.orTimeout()` 超时降级模式：
+
+```java
+CompletableFuture<List<Document>> future = CompletableFuture.supplyAsync(() ->
+    vectorService.similaritySearch(query, knowledgeBaseIds, topK, minScore));
+List<Document> results = future.orTimeout(timeoutMs, TimeUnit.MILLISECONDS).get();
+```
+
+**适用场景**：需要在 LLM 调用前获取检索结果，阻塞等待合理（如出题、评估）。
+
+**降级策略分层**：
+- **出题阶段**：检索超时/失败/结果为空/质量不足 → 降级为纯 LLM 出题，向前端展示降级提示
+- **评估阶段**：检索超时/失败/结果为空/质量不足 → 静默降级，不展示提示，评估报告正常生成
+
+**配置化**：超时时间通过 `RagSearchProperties.timeoutMs` 配置（默认 5000ms）。
+
+<!-- 来源：harvest-2026-07-22.md，导入日期：2026-07-22 -->

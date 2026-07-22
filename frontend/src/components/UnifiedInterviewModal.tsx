@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   X, Sparkles, FileText, Mic,
-  FileStack, ChevronDown, ChevronUp, Loader2
+  FileStack, ChevronDown, ChevronUp, Loader2, Database, Search
 } from 'lucide-react';
 import { useInterviewConfig, CUSTOM_SKILL_ID, DIFFICULTY_OPTIONS, type InterviewMode, type Difficulty } from '../hooks/useInterviewConfig';
 import { getSkillIcon } from '../utils/skillIcons';
@@ -26,6 +26,7 @@ export interface UnifiedInterviewConfig {
   plannedDuration: number;
   customJdText?: string;
   customCategories?: import('../api/skill').CategoryDTO[];
+  knowledgeBaseIds?: number[];
 }
 
 interface UnifiedInterviewModalProps {
@@ -62,6 +63,7 @@ export default function UnifiedInterviewModal({
       }
       config.loadSkills();
       config.loadResumes();
+      config.loadKnowledgeBases();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, defaultMode, defaultResumeId]);
@@ -87,6 +89,7 @@ export default function UnifiedInterviewModal({
       plannedDuration: config.plannedDuration,
       customJdText: config.isCustomSkill ? config.parsedCustomJdText : undefined,
       customCategories: config.isCustomSkill ? config.customCategories : undefined,
+      knowledgeBaseIds: config.knowledgeBaseIds.length > 0 ? config.knowledgeBaseIds : undefined,
     });
   };
 
@@ -435,6 +438,72 @@ export default function UnifiedInterviewModal({
                           />
                         </div>
                       )}
+
+                      {/* 知识库增强 */}
+                      <div className="bg-gradient-to-br from-amber-50/80 to-orange-50/80 dark:from-amber-900/20 dark:to-orange-900/10 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
+                        <div className="flex items-center gap-3 mb-3">
+                          <Database className="w-5 h-5 text-amber-500" />
+                          <p className="font-semibold text-sm text-amber-900 dark:text-amber-100">
+                            知识库增强（可选）
+                          </p>
+                          {config.loadingKnowledgeBases && (
+                            <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                          )}
+                        </div>
+                        {config.knowledgeBases.length === 0 && !config.loadingKnowledgeBases ? (
+                          <p className="text-xs text-slate-400 dark:text-slate-500">
+                            暂无已向量化的知识库，上传并向量化后可在此选择
+                          </p>
+                        ) : (
+                          <>
+                            <div className="relative mb-2">
+                              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                              <input
+                                type="text"
+                                placeholder="搜索知识库..."
+                                value={config.kbSearchKeyword}
+                                onChange={e => config.setKbSearchKeyword(e.target.value)}
+                                className="w-full pl-9 pr-3 py-2 rounded-lg border border-amber-200 dark:border-amber-700/50
+                                  bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white
+                                  focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-shadow"
+                              />
+                            </div>
+                            <div className="max-h-32 overflow-y-auto space-y-1">
+                              {config.knowledgeBases
+                                .filter(kb => !config.kbSearchKeyword || kb.name.toLowerCase().includes(config.kbSearchKeyword.toLowerCase()))
+                                .map(kb => {
+                                  const checked = config.knowledgeBaseIds.includes(kb.id);
+                                  return (
+                                    <label
+                                      key={kb.id}
+                                      className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors text-sm
+                                        ${checked ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100' : 'hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300'}`}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={() => {
+                                          if (checked) {
+                                            config.setKnowledgeBaseIds(config.knowledgeBaseIds.filter(id => id !== kb.id));
+                                          } else {
+                                            config.setKnowledgeBaseIds([...config.knowledgeBaseIds, kb.id]);
+                                          }
+                                        }}
+                                        className="rounded border-slate-300 text-amber-500 focus:ring-amber-500"
+                                      />
+                                      <span className="truncate">{kb.name}</span>
+                                    </label>
+                                  );
+                                })}
+                            </div>
+                            {config.knowledgeBaseIds.length > 0 && (
+                              <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+                                已选择 {config.knowledgeBaseIds.length} 个知识库，面试出题将参考其内容
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>

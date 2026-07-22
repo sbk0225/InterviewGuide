@@ -4,12 +4,15 @@ import interview.guide.common.ai.StructuredOutputInvoker;
 import interview.guide.common.evaluation.EvaluationReport.CategoryScore;
 import interview.guide.common.evaluation.EvaluationReport.QuestionEvaluation;
 import interview.guide.common.evaluation.EvaluationReport.ReferenceAnswer;
+import interview.guide.common.config.RagSearchProperties;
 import interview.guide.common.exception.ErrorCode;
+import interview.guide.modules.knowledgebase.service.KnowledgeBaseVectorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.document.Document;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
@@ -43,6 +46,8 @@ public class UnifiedEvaluationService {
     private final StructuredOutputInvoker structuredOutputInvoker;
     private final int evaluationBatchSize;
     private final ResourceLoader resourceLoader;
+    private final KnowledgeBaseVectorService knowledgeBaseVectorService;
+    private final RagSearchProperties ragSearchProperties;
 
     // 批次评估结果
     private record BatchReportDTO(
@@ -76,9 +81,13 @@ public class UnifiedEvaluationService {
     public UnifiedEvaluationService(
             StructuredOutputInvoker structuredOutputInvoker,
             ResourceLoader resourceLoader,
-            InterviewEvaluationProperties evaluationProperties) throws IOException {
+            InterviewEvaluationProperties evaluationProperties,
+            KnowledgeBaseVectorService knowledgeBaseVectorService,
+            RagSearchProperties ragSearchProperties) throws IOException {
         this.structuredOutputInvoker = structuredOutputInvoker;
         this.resourceLoader = resourceLoader;
+        this.knowledgeBaseVectorService = knowledgeBaseVectorService;
+        this.ragSearchProperties = ragSearchProperties;
         this.systemPromptTemplate = new PromptTemplate(loadPrompt(evaluationProperties.getSystemPromptPath()));
         this.userPromptTemplate = new PromptTemplate(loadPrompt(evaluationProperties.getUserPromptPath()));
         this.outputConverter = new BeanOutputConverter<>(BatchReportDTO.class);
@@ -109,22 +118,39 @@ public class UnifiedEvaluationService {
                                      List<QaRecord> qaRecords,
                                      String resumeText,
                                      String referenceContext) {
+        return evaluate(chatClient, sessionId, qaRecords, resumeText, referenceContext, null);
+    }
+
+    public EvaluationReport evaluate(ChatClient chatClient,
+                                     String sessionId,
+                                     List<QaRecord> qaRecords,
+                                     String resumeText,
+                                     String referenceContext,
+                                     List<Long> knowledgeBaseIds) {
         log.info("开始评估面试: sessionId={}, 共{}题", sessionId, qaRecords.size());
+
+        // 知识库 RAG 增强：检索知识库内容拼入 referenceContext
+        String knowledgeContext = buildEvaluationKnowledgeContext(knowledgeBaseIds, qaRecords);
+        String combinedReference = referenceContext != null ? referenceContext.trim() : "";
+        if (knowledgeContext != null && !knowledgeContext.isBlank()) {
+            combinedReference = combinedReference.isBlank()
+                ? knowledgeContext
+                : combinedReference + "\n\n" + knowledgeContext;
+        }
 
         String resumeContext = resumeText != null ? resumeText : "";
         // 超长简历截断，保留前 3000 字符（约 1500~2000 tokens），避免极端情况下 token 消耗过大
         if (resumeContext.length() > 3000) {
             resumeContext = resumeContext.substring(0, 3000) + "\n...(简历内容过长，已截断)";
         }
-        String referenceBaseline = referenceContext != null ? referenceContext.trim() : "";
-        if (referenceBaseline.length() > MAX_REFERENCE_CONTEXT_CHARS) {
-            referenceBaseline = referenceBaseline.substring(0, MAX_REFERENCE_CONTEXT_CHARS)
+        if (combinedReference.length() > MAX_REFERENCE_CONTEXT_CHARS) {
+            combinedReference = combinedReference.substring(0, MAX_REFERENCE_CONTEXT_CHARS)
                 + "\n...(参考基线过长，已截断)";
         }
 
         // 分批评估
         List<BatchResult> batchResults = evaluateInBatches(
-            chatClient, sessionId, resumeContext, qaRecords, referenceBaseline
+            chatClient, sessionId, resumeContext, qaRecords, combinedReference
         );
 
         // 合并批次结果
@@ -135,7 +161,7 @@ public class UnifiedEvaluationService {
 
         // 二次汇总
         SummaryDTO summary = summarizeBatchResults(
-            chatClient, sessionId, resumeContext, referenceBaseline, qaRecords,
+            chatClient, sessionId, resumeContext, combinedReference, qaRecords,
             mergedEvaluations, fallbackFeedback, fallbackStrengths, fallbackImprovements
         );
 
@@ -375,5 +401,55 @@ public class UnifiedEvaluationService {
             highlights.add(String.format("- Q%d | %s | 分数:%d | 反馈:%s", q.questionIndex() + 1, shortQ, score, shortF));
         }
         return highlights.stream().limit(20).collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * 构建评估阶段的知识库增强上下文
+     * 从知识库中检索与面试主题相关的参考资料，拼入评估 referenceContext
+     * 检索失败时静默降级，不影响评估流程
+     */
+    private String buildEvaluationKnowledgeContext(List<Long> knowledgeBaseIds, List<QaRecord> qaRecords) {
+        if (knowledgeBaseIds == null || knowledgeBaseIds.isEmpty()) {
+            return "";
+        }
+
+        try {
+            // 从问答记录中提取关键词拼检索 query
+            String query = qaRecords.stream()
+                .map(q -> q.category() + " " + q.question())
+                .limit(3)
+                .collect(Collectors.joining(" "));
+            if (query.length() > 200) {
+                query = query.substring(0, 200);
+            }
+            if (query.isBlank()) {
+                query = "面试题";
+            }
+
+            List<Document> docs = knowledgeBaseVectorService.similaritySearch(
+                query, knowledgeBaseIds, ragSearchProperties.getTopK(), ragSearchProperties.getSimilarityThreshold());
+
+            if (docs == null || docs.isEmpty()) {
+                log.info("评估阶段知识库检索结果为空: knowledgeBaseIds={}", knowledgeBaseIds);
+                return "";
+            }
+
+            StringBuilder sb = new StringBuilder("\n\n# 知识库参考信息（评估用）\n");
+            sb.append("以下是知识库中与本次面试相关的参考资料，请参考这些内容对候选人的回答进行评估：\n\n");
+            for (int i = 0; i < docs.size(); i++) {
+                Document doc = docs.get(i);
+                String content = doc.getText();
+                if (content != null && !content.isBlank()) {
+                    sb.append("### 参考 ").append(i + 1).append("\n");
+                    sb.append(content).append("\n\n");
+                }
+            }
+
+            log.info("评估阶段知识库检索完成: knowledgeBaseIds={}, 检索到 {} 个文档", knowledgeBaseIds, docs.size());
+            return sb.toString();
+        } catch (Exception e) {
+            log.warn("评估阶段知识库检索失败，静默降级: {}", e.getMessage());
+            return "";
+        }
     }
 }

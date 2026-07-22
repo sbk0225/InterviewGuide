@@ -4,6 +4,7 @@ import interview.guide.common.ai.LlmProviderRegistry;
 import interview.guide.common.ai.PromptSanitizer;
 import interview.guide.common.ai.PromptSecurityConstants;
 import interview.guide.common.ai.StructuredOutputInvoker;
+import interview.guide.common.config.RagSearchProperties;
 import interview.guide.common.constant.CommonConstants.InterviewDefaults;
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
@@ -13,11 +14,13 @@ import interview.guide.modules.interview.skill.InterviewSkillService;
 import interview.guide.modules.interview.skill.InterviewSkillService.CategoryDTO;
 import interview.guide.modules.interview.skill.InterviewSkillService.SkillDTO;
 import interview.guide.modules.interview.skill.InterviewSkillService.SkillCategoryDTO;
+import interview.guide.modules.knowledgebase.service.KnowledgeBaseVectorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.document.Document;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
@@ -80,6 +83,8 @@ public class InterviewQuestionService {
     private final InterviewSkillService skillService;
     private final LlmProviderRegistry llmProviderRegistry;
     private final PromptSanitizer promptSanitizer;
+    private final KnowledgeBaseVectorService knowledgeBaseVectorService;
+    private final RagSearchProperties ragSearchProperties;
     private final ExecutorService questionExecutor;
     private final int followUpCount;
 
@@ -94,11 +99,15 @@ public class InterviewQuestionService {
             InterviewQuestionProperties properties,
             ResourceLoader resourceLoader,
             LlmProviderRegistry llmProviderRegistry,
-            PromptSanitizer promptSanitizer) throws IOException {
+            PromptSanitizer promptSanitizer,
+            KnowledgeBaseVectorService knowledgeBaseVectorService,
+            RagSearchProperties ragSearchProperties) throws IOException {
         this.structuredOutputInvoker = structuredOutputInvoker;
         this.skillService = skillService;
         this.llmProviderRegistry = llmProviderRegistry;
         this.promptSanitizer = promptSanitizer;
+        this.knowledgeBaseVectorService = knowledgeBaseVectorService;
+        this.ragSearchProperties = ragSearchProperties;
         this.questionExecutor = Executors.newVirtualThreadPerTaskExecutor();
         this.skillSystemPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionSystemPromptPath());
         this.skillUserPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionUserPromptPath());
@@ -125,34 +134,39 @@ public class InterviewQuestionService {
             int questionCount,
             List<HistoricalQuestion> historicalQuestions,
             List<CategoryDTO> customCategories,
-            String jdText) {
+            String jdText,
+            List<Long> knowledgeBaseIds) {
 
         SkillDTO skill = resolveSkill(skillId, customCategories, jdText);
         String difficultyDesc = resolveDifficulty(difficulty);
         ChatClient questionChatClient =
             llmProviderRegistry.getPlainChatClient(llmProvider);
 
+        // 知识库 RAG 检索
+        String knowledgeBaseContext = buildKnowledgeBaseContext(knowledgeBaseIds, skill,
+            difficultyDesc, questionCount, resumeText);
+
         boolean hasResume = resumeText != null && !resumeText.isBlank();
         String historicalSection = buildHistoricalSection(historicalQuestions);
         if (!hasResume) {
             return generateDirectionOnly(questionChatClient, skill, difficultyDesc, questionCount,
-                historicalSection);
+                historicalSection, knowledgeBaseContext);
         }
 
         int resumeCount = Math.max(1, (int) Math.round(questionCount * RESUME_QUESTION_RATIO));
         int directionCount = questionCount - resumeCount;
 
-        log.info("并行出题: skill={}, total={}, resumeCount={}, directionCount={}",
-            skillId, questionCount, resumeCount, directionCount);
+        log.info("并行出题: skill={}, total={}, resumeCount={}, directionCount={}, knowledgeBaseIds={}",
+            skillId, questionCount, resumeCount, directionCount, knowledgeBaseIds);
 
         CompletableFuture<List<InterviewQuestionDTO>> resumeFuture = CompletableFuture.supplyAsync(
             () -> generateResumeQuestions(questionChatClient, resumeText, resumeCount, skill,
-                difficultyDesc, historicalSection),
+                difficultyDesc, historicalSection, knowledgeBaseContext),
             questionExecutor);
 
         CompletableFuture<List<InterviewQuestionDTO>> directionFuture = CompletableFuture.supplyAsync(
             () -> generateDirectionOnly(questionChatClient, skill, difficultyDesc, directionCount,
-                historicalSection),
+                historicalSection, knowledgeBaseContext),
             questionExecutor);
 
         List<InterviewQuestionDTO> resumeQuestions;
@@ -163,7 +177,7 @@ public class InterviewQuestionService {
             log.error("简历题生成失败，降级为全方向题", e.getCause());
             directionFuture.cancel(true);
             return generateDirectionOnly(questionChatClient, skill, difficultyDesc, questionCount,
-                historicalSection);
+                historicalSection, knowledgeBaseContext);
         }
 
         try {
@@ -189,7 +203,8 @@ public class InterviewQuestionService {
 
     private List<InterviewQuestionDTO> generateResumeQuestions(
             ChatClient questionClient, String resumeText, int questionCount,
-            SkillDTO skill, String difficultyDesc, String historicalSection) {
+            SkillDTO skill, String difficultyDesc, String historicalSection,
+            String knowledgeBaseContext) {
         try {
             Map<String, Object> variables = new HashMap<>();
             variables.put("questionCount", questionCount);
@@ -199,6 +214,7 @@ public class InterviewQuestionService {
             variables.put("difficultyDescription", difficultyDesc);
             variables.put("resumeText", resumeText);
             variables.put("historicalSection", historicalSection);
+            variables.put("knowledgeBaseSection", knowledgeBaseContext);
 
             String systemPrompt = resumeSystemPromptTemplate.render()
                 + buildSkillPersonaSection(skill)
@@ -212,6 +228,10 @@ public class InterviewQuestionService {
 
             List<InterviewQuestionDTO> questions = convertToQuestions(dto);
             questions = capToMainCount(questions, questionCount);
+            // 标记知识库增强
+            if (!knowledgeBaseContext.isBlank()) {
+                questions = markKnowledgeBaseEnhanced(questions);
+            }
             log.info("简历题生成完成: 请求={}, 实际主问题={}",
                 questionCount, questions.stream().filter(q -> !q.isFollowUp()).count());
             return questions;
@@ -225,7 +245,7 @@ public class InterviewQuestionService {
 
     private List<InterviewQuestionDTO> generateDirectionOnly(
             ChatClient questionClient, SkillDTO skill, String difficultyDesc,
-            int questionCount, String historicalSection) {
+            int questionCount, String historicalSection, String knowledgeBaseContext) {
         Map<String, Integer> allocation = skillService.calculateAllocation(skill.categories(), questionCount);
         String allocationTable = skillService.buildAllocationDescription(allocation, skill.categories());
 
@@ -243,6 +263,7 @@ public class InterviewQuestionService {
             variables.put("historicalSection", historicalSection);
             variables.put("referenceSection", skillService.buildReferenceSection(skill, allocation));
             variables.put("jdSection", buildJdSection(skill.sourceJd()));
+            variables.put("knowledgeBaseSection", knowledgeBaseContext);
 
             String systemPrompt = skillSystemPromptTemplate.render()
                 + buildSkillPersonaSection(skill)
@@ -261,6 +282,10 @@ public class InterviewQuestionService {
                 return generateFallbackQuestions(skill, questionCount);
             }
             questions = capToMainCount(questions, questionCount);
+            // 标记知识库增强
+            if (!knowledgeBaseContext.isBlank()) {
+                questions = markKnowledgeBaseEnhanced(questions);
+            }
             log.info("方向题生成完成: 请求={}, 实际主问题={}",
                 questionCount, questions.stream().filter(q -> !q.isFollowUp()).count());
             return questions;
@@ -399,6 +424,65 @@ public class InterviewQuestionService {
             }
         }
         return questions;
+    }
+
+    /**
+     * 构建知识库 RAG 上下文
+     */
+    private String buildKnowledgeBaseContext(List<Long> knowledgeBaseIds, SkillDTO skill,
+                                              String difficultyDesc, int questionCount, String resumeText) {
+        if (knowledgeBaseIds == null || knowledgeBaseIds.isEmpty()) {
+            return "";
+        }
+        try {
+            // 构建检索 query：从技能名称和难度描述中提取关键词
+            String query = (skill != null ? skill.name() + " " : "")
+                + (difficultyDesc != null && !difficultyDesc.isBlank()
+                    ? difficultyDesc
+                    : "");
+            if (query.isBlank()) {
+                query = skill != null ? skill.name() : "面试题";
+            }
+
+            List<Document> docs = knowledgeBaseVectorService.similaritySearch(
+                query, knowledgeBaseIds, ragSearchProperties.getTopK(), ragSearchProperties.getSimilarityThreshold());
+
+            if (docs == null || docs.isEmpty()) {
+                log.info("知识库 RAG 检索结果为空: knowledgeBaseIds={}", knowledgeBaseIds);
+                return "";
+            }
+
+            StringBuilder sb = new StringBuilder("\n\n# 知识库参考信息\n");
+            sb.append("以下是知识库中与本次面试相关的参考资料，请参考这些内容设计面试题目：\n\n");
+            for (int i = 0; i < docs.size(); i++) {
+                Document doc = docs.get(i);
+                String content = doc.getText();
+                if (content != null && !content.isBlank()) {
+                    sb.append("### 参考 ").append(i + 1).append("\n");
+                    sb.append(content).append("\n\n");
+                }
+            }
+            sb.append("请基于以上知识库参考信息，结合面试方向设计能够考察候选人对相关知识理解和掌握程度的题目。\n");
+            sb.append("注意：题目应自然融入面试流程，不要直接问「你是否了解上述参考内容」类问题。\n");
+
+            log.info("知识库 RAG 检索完成: knowledgeBaseIds={}, 检索到 {} 个文档", knowledgeBaseIds, docs.size());
+            return sb.toString();
+        } catch (Exception e) {
+            log.warn("知识库 RAG 检索失败，降级为无知识库模式: {}", e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * 标记问题列表为知识库增强
+     */
+    private List<InterviewQuestionDTO> markKnowledgeBaseEnhanced(List<InterviewQuestionDTO> questions) {
+        return questions.stream()
+            .map(q -> new InterviewQuestionDTO(
+                q.questionIndex(), q.question(), q.type(), q.category(),
+                q.topicSummary(), q.userAnswer(), q.score(), q.feedback(),
+                q.isFollowUp(), q.parentQuestionIndex(), true))
+            .toList();
     }
 
     private String buildHistoricalSection(List<HistoricalQuestion> historicalQuestions) {

@@ -101,6 +101,10 @@ public class InterviewSessionEntity {
     // LLM提供商
     @Column(length = 50)
     private String llmProvider = "dashscope";
+
+    // 关联知识库ID列表 (JSON数组格式)
+    @Column(columnDefinition = "TEXT")
+    private String knowledgeBaseIds;
     
     public enum SessionStatus {
         CREATED,      // 会话已创建
@@ -261,6 +265,14 @@ public class InterviewSessionEntity {
 
     public void setLlmProvider(String llmProvider) {
         this.llmProvider = llmProvider;
+    }
+
+    public String getKnowledgeBaseIds() {
+        return knowledgeBaseIds;
+    }
+
+    public void setKnowledgeBaseIds(String knowledgeBaseIds) {
+        this.knowledgeBaseIds = knowledgeBaseIds;
     }
 
     public String getSkillId() {

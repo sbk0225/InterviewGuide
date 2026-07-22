@@ -55,18 +55,21 @@ public class InterviewSessionCache {
         private String questionsJson;  // 序列化的问题列表
         private int currentIndex;
         private SessionStatus status;
+        private String knowledgeBaseIds; // 关联知识库ID列表 (JSON数组格式)
 
         public CachedSession() {
         }
 
         public CachedSession(String sessionId, String resumeText, Long resumeId,
                             List<InterviewQuestionDTO> questions, int currentIndex,
-                            SessionStatus status, ObjectMapper objectMapper) {
+                            SessionStatus status, ObjectMapper objectMapper,
+                            String knowledgeBaseIds) {
             this.sessionId = sessionId;
             this.resumeText = resumeText;
             this.resumeId = resumeId;
             this.currentIndex = currentIndex;
             this.status = status;
+            this.knowledgeBaseIds = knowledgeBaseIds;
             try {
                 this.questionsJson = objectMapper.writeValueAsString(questions);
             } catch (JacksonException e) {
@@ -88,10 +91,10 @@ public class InterviewSessionCache {
      */
     public void saveSession(String sessionId, String resumeText, Long resumeId,
                            List<InterviewQuestionDTO> questions, int currentIndex,
-                           SessionStatus status) {
+                           SessionStatus status, String knowledgeBaseIds) {
         String key = buildSessionKey(sessionId);
         CachedSession cachedSession = new CachedSession(
-            sessionId, resumeText, resumeId, questions, currentIndex, status, objectMapper
+            sessionId, resumeText, resumeId, questions, currentIndex, status, objectMapper, knowledgeBaseIds
         );
 
         redisService.set(key, cachedSession, SESSION_TTL);
@@ -101,7 +104,7 @@ public class InterviewSessionCache {
             saveResumeSessionMapping(resumeId, sessionId);
         }
 
-        log.debug("会话已缓存: sessionId={}, resumeId={}, status={}", sessionId, resumeId, status);
+        log.debug("会话已缓存: sessionId={}, resumeId={}, status={}, knowledgeBaseIds={}", sessionId, resumeId, status, knowledgeBaseIds);
     }
 
     /**

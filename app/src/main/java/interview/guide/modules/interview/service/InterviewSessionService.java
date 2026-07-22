@@ -67,14 +67,24 @@ public class InterviewSessionService {
         String skillId = request.skillId() != null ? request.skillId() : InterviewDefaults.SKILL_ID;
         String difficulty = request.difficulty() != null ? request.difficulty() : InterviewDefaults.DIFFICULTY;
 
-        log.info("创建新面试会话: {}, skill: {}, difficulty: {}, questionCount: {}, resumeId: {}",
-            sessionId, skillId, difficulty, request.questionCount(), request.resumeId());
+        // 序列化知识库ID列表
+        String knowledgeBaseIdsJson = null;
+        if (request.knowledgeBaseIds() != null && !request.knowledgeBaseIds().isEmpty()) {
+            try {
+                knowledgeBaseIdsJson = objectMapper.writeValueAsString(request.knowledgeBaseIds());
+            } catch (Exception e) {
+                log.warn("序列化 knowledgeBaseIds 失败", e);
+            }
+        }
+
+        log.info("创建新面试会话: {}, skill: {}, difficulty: {}, questionCount: {}, resumeId: {}, knowledgeBaseIds: {}",
+            sessionId, skillId, difficulty, request.questionCount(), request.resumeId(), knowledgeBaseIdsJson);
 
         // 获取历史问题（通用模式按 skillId 查询，有简历时按 resumeId + skillId 精确匹配）
         List<HistoricalQuestion> historicalQuestions =
             persistenceService.getHistoricalQuestions(skillId, request.resumeId());
 
-        // 基于 Skill 生成面试问题
+        // 基于 Skill 生成面试问题（传入知识库ID列表）
         List<InterviewQuestionDTO> questions = questionService.generateQuestionsBySkill(
             request.llmProvider(),
             skillId,
@@ -83,8 +93,13 @@ public class InterviewSessionService {
             request.questionCount(),
             historicalQuestions,
             request.customCategories(),
-            request.jdText()
+            request.jdText(),
+            request.knowledgeBaseIds()
         );
+
+        // 计算是否使用了知识库增强
+        boolean knowledgeBaseDegraded = request.knowledgeBaseIds() != null && !request.knowledgeBaseIds().isEmpty()
+            && questions.stream().noneMatch(InterviewQuestionDTO::knowledgeBaseEnhanced);
 
         // 保存到 Redis 缓存
         sessionCache.saveSession(
@@ -93,13 +108,14 @@ public class InterviewSessionService {
             request.resumeId(),
             questions,
             0,
-            SessionStatus.CREATED
+            SessionStatus.CREATED,
+            knowledgeBaseIdsJson
         );
 
         // 保存到数据库
         try {
             persistenceService.saveSession(sessionId, request.resumeId(),
-                questions.size(), questions, request.llmProvider(), skillId, difficulty);
+                questions.size(), questions, request.llmProvider(), skillId, difficulty, request.knowledgeBaseIds());
         } catch (Exception e) {
             log.warn("保存面试会话到数据库失败: {}", e.getMessage());
         }
@@ -110,7 +126,9 @@ public class InterviewSessionService {
             questions.size(),
             0,
             questions,
-            SessionStatus.CREATED
+            SessionStatus.CREATED,
+            knowledgeBaseIdsJson,
+            knowledgeBaseDegraded
         );
     }
 
@@ -217,7 +235,8 @@ public class InterviewSessionService {
                 entity.getResume() != null ? entity.getResume().getId() : null,
                 questions,
                 entity.getCurrentQuestionIndex(),
-                status
+                status,
+                entity.getKnowledgeBaseIds()
             );
 
             log.info("从数据库恢复会话到 Redis: sessionId={}, currentIndex={}, status={}",
@@ -491,13 +510,17 @@ public class InterviewSessionService {
      */
     private InterviewSessionDTO toDTO(CachedSession session) {
         List<InterviewQuestionDTO> questions = session.getQuestions(objectMapper);
+        boolean knowledgeBaseDegraded = session.getKnowledgeBaseIds() != null && !session.getKnowledgeBaseIds().isBlank()
+            && questions.stream().noneMatch(InterviewQuestionDTO::knowledgeBaseEnhanced);
         return new InterviewSessionDTO(
             session.getSessionId(),
             session.getResumeText(),
             questions.size(),
             session.getCurrentIndex(),
             questions,
-            session.getStatus()
+            session.getStatus(),
+            session.getKnowledgeBaseIds(),
+            knowledgeBaseDegraded
         );
     }
 }

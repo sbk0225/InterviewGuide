@@ -9,6 +9,8 @@ export interface InterviewSession {
   currentQuestionIndex: number;
   questions: InterviewQuestion[];
   status: 'CREATED' | 'IN_PROGRESS' | 'COMPLETED' | 'EVALUATED';
+  knowledgeBaseIds?: number[];
+  knowledgeBaseDegraded?: boolean;
 }
 
 export interface InterviewQuestion {
@@ -31,6 +33,7 @@ export interface CreateInterviewRequest {
   difficulty?: string;
   customCategories?: CategoryDTO[];
   jdText?: string;
+  knowledgeBaseIds?: number[];
 }
 
 export interface SubmitAnswerRequest {

@@ -70,8 +70,20 @@ public class VoiceInterviewEvaluationService {
 
             String sessionIdStr = String.valueOf(sessionId);
             String referenceContext = skillService.buildEvaluationReferenceSectionSafe(session.getSkillId());
+
+            // 解析会话关联的知识库 ID
+            List<Long> knowledgeBaseIds = null;
+            String kbIdsStr = session.getKnowledgeBaseIds();
+            if (kbIdsStr != null && !kbIdsStr.isBlank()) {
+                try {
+                    knowledgeBaseIds = objectMapper.readValue(kbIdsStr, new TypeReference<List<Long>>() {});
+                } catch (Exception e) {
+                    log.warn("解析知识库 IDs 失败: sessionId={}, raw={}", sessionId, kbIdsStr, e);
+                }
+            }
+
             EvaluationReport report = unifiedEvaluationService.evaluate(
-                chatClient, sessionIdStr, qaRecords, null, referenceContext);
+                chatClient, sessionIdStr, qaRecords, null, referenceContext, knowledgeBaseIds);
 
             saveEvaluationTransactional(sessionId, session, report);
 

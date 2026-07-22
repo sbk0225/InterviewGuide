@@ -1,5 +1,8 @@
 package interview.guide.modules.interview.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import interview.guide.common.evaluation.EvaluationReport;
 import interview.guide.common.evaluation.QaRecord;
 import interview.guide.common.evaluation.UnifiedEvaluationService;
@@ -30,13 +33,16 @@ public class AnswerEvaluationService {
     private final UnifiedEvaluationService unifiedEvaluationService;
     private final InterviewPersistenceService persistenceService;
     private final InterviewSkillService skillService;
+    private final ObjectMapper objectMapper;
 
     public AnswerEvaluationService(UnifiedEvaluationService unifiedEvaluationService,
                                    InterviewPersistenceService persistenceService,
-                                   InterviewSkillService skillService) {
+                                   InterviewSkillService skillService,
+                                   ObjectMapper objectMapper) {
         this.unifiedEvaluationService = unifiedEvaluationService;
         this.persistenceService = persistenceService;
         this.skillService = skillService;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -58,9 +64,25 @@ public class AnswerEvaluationService {
                     .orElse(null)
             );
 
-            // 调用通用评估服务
+            // 解析会话关联的知识库 ID
+            List<Long> knowledgeBaseIds = persistenceService.findBySessionId(sessionId)
+                .map(session -> {
+                    String kbIdsStr = session.getKnowledgeBaseIds();
+                    if (kbIdsStr != null && !kbIdsStr.isBlank()) {
+                        try {
+                            return objectMapper.readValue(kbIdsStr, new TypeReference<List<Long>>() {});
+                        } catch (JsonProcessingException e) {
+                            log.warn("解析知识库 IDs 失败: sessionId={}, raw={}", sessionId, kbIdsStr, e);
+                            return null;
+                        }
+                    }
+                    return null;
+                })
+                .orElse(null);
+
+            // 调用通用评估服务（传递 knowledgeBaseIds 支持评估阶段 RAG 增强）
             EvaluationReport report = unifiedEvaluationService.evaluate(
-                chatClient, sessionId, qaRecords, resumeText, referenceContext
+                chatClient, sessionId, qaRecords, resumeText, referenceContext, knowledgeBaseIds
             );
 
             // 转为文字面试专用 DTO

@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -28,4 +30,6 @@ public class CreateSessionRequest {
     private Integer plannedDuration = 30;
 
     private String llmProvider;
+
+    private List<Long> knowledgeBaseIds;
 }

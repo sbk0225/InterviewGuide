@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {motion} from 'framer-motion';
+import {AnimatePresence, motion} from 'framer-motion';
 import {interviewApi} from '../api/interview';
 import ConfirmDialog from '../components/ConfirmDialog';
 import InterviewChatPanel from '../components/InterviewChatPanel';
@@ -27,6 +27,7 @@ interface InterviewProps {
     difficulty?: Difficulty;
     customCategories?: CategoryDTO[];
     jdText?: string;
+    knowledgeBaseIds?: number[];
   };
   onBack: () => void;
   onInterviewComplete: () => void;
@@ -48,6 +49,7 @@ export default function Interview({
   const [error, setError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [showCompleteConfirm, setShowCompleteConfirm] = useState(false);
+  const [degradedNotice, setDegradedNotice] = useState(false);
   const startedRef = useRef(false);
 
   const questionCount = initialConfig?.questionCount ?? 8;
@@ -56,6 +58,7 @@ export default function Interview({
   const difficulty = initialConfig?.difficulty ?? 'mid';
   const customCategories = initialConfig?.customCategories;
   const jdText = initialConfig?.jdText;
+  const knowledgeBaseIds = initialConfig?.knowledgeBaseIds;
 
   // 自动开始面试（恢复已有会话 或 创建新会话）
   useEffect(() => {
@@ -85,6 +88,7 @@ export default function Interview({
         difficulty,
         customCategories: skillId === CUSTOM_SKILL_ID ? customCategories : undefined,
         jdText: skillId === CUSTOM_SKILL_ID ? jdText : undefined,
+        knowledgeBaseIds,
       });
 
       initSession(newSession);
@@ -119,6 +123,11 @@ export default function Interview({
 
   const initSession = (s: InterviewSession) => {
     setSession(s);
+
+    if (s.knowledgeBaseDegraded) {
+      setDegradedNotice(true);
+      setTimeout(() => setDegradedNotice(false), 8000);
+    }
 
     if (s.questions.length > 0) {
       const idx = Math.min(s.currentQuestionIndex, s.questions.length - 1);
@@ -254,6 +263,23 @@ export default function Interview({
           </svg>
         )}
       />
+
+      {/* 知识库降级提示 */}
+      <AnimatePresence>
+        {degradedNotice && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
+          >
+            <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none">
+              <path d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+            <span>知识库检索暂时不可用，本次面试将使用通用模式出题</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <motion.div
         initial={{ opacity: 0 }}

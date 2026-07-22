@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {getScoreColor} from '../utils/score';
+import {Database} from 'lucide-react';
 import type {InterviewDetail} from '../api/history';
 
 interface InterviewDetailPanelProps {
@@ -54,6 +55,14 @@ export default function InterviewDetailPanel({ interview }: InterviewDetailPanel
         circumference={circumference}
         strokeDashoffset={strokeDashoffset}
       />
+
+      {/* 关联知识库 */}
+      {interview.knowledgeBaseNames && interview.knowledgeBaseNames.length > 0 && (
+        <KnowledgeBaseSection
+          knowledgeBaseNames={interview.knowledgeBaseNames}
+          knowledgeBaseIds={interview.knowledgeBaseIds}
+        />
+      )}
 
       {/* 表现优势 */}
       {interview.strengths && interview.strengths.length > 0 && (
@@ -192,6 +201,49 @@ function ImprovementsSection({ improvements }: { improvements: string[] }) {
           </li>
         ))}
       </ul>
+    </motion.div>
+  );
+}
+
+// 知识库关联组件
+function KnowledgeBaseSection({
+  knowledgeBaseNames,
+  knowledgeBaseIds
+}: {
+  knowledgeBaseNames: string[];
+  knowledgeBaseIds?: number[];
+}) {
+  return (
+    <motion.div
+      className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+    >
+      <h4 className="font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+        <Database className="w-5 h-5 text-amber-500" />
+        关联知识库
+      </h4>
+      <div className="flex flex-wrap gap-2">
+        {knowledgeBaseNames.map((name, i) => {
+          const kbId = knowledgeBaseIds?.[i];
+          return (
+            <span
+              key={i}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800/30 ${
+                kbId ? 'cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors' : ''
+              }`}
+              onClick={() => {
+                if (kbId) {
+                  window.open(`/knowledge-base/${kbId}`, '_blank');
+                }
+              }}
+              title={kbId ? '点击查看知识库详情' : '知识库可能已删除'}
+            >
+              {name}
+            </span>
+          );
+        })}
+      </div>
     </motion.div>
   );
 }

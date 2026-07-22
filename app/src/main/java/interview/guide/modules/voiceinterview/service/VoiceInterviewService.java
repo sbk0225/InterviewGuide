@@ -1,5 +1,6 @@
 package interview.guide.modules.voiceinterview.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import interview.guide.common.ai.LlmProviderRegistry;
 import interview.guide.common.constant.CommonConstants.InterviewDefaults;
 import interview.guide.common.exception.BusinessException;
@@ -52,6 +53,7 @@ public class VoiceInterviewService {
     private final VoiceInterviewProperties properties;
     private final VoiceEvaluateStreamProducer voiceEvaluateStreamProducer;
     private final LlmProviderRegistry llmProviderRegistry;
+    private final ObjectMapper objectMapper;
 
     private static final String SESSION_CACHE_KEY_PREFIX = "voice:interview:session:";
     private static final int CACHE_TTL_HOURS = 1;
@@ -71,6 +73,15 @@ public class VoiceInterviewService {
             ? request.getLlmProvider()
             : null;
 
+        String knowledgeBaseIdsJson = null;
+        if (request.getKnowledgeBaseIds() != null && !request.getKnowledgeBaseIds().isEmpty()) {
+            try {
+                knowledgeBaseIdsJson = objectMapper.writeValueAsString(request.getKnowledgeBaseIds());
+            } catch (Exception e) {
+                log.warn("序列化 knowledgeBaseIds 失败", e);
+            }
+        }
+
         VoiceInterviewSessionEntity session = VoiceInterviewSessionEntity.builder()
                 .userId(DEFAULT_USER_ID)
                 .roleType(effectiveSkillId)
@@ -85,6 +96,7 @@ public class VoiceInterviewService {
                 .llmProvider(effectiveLlmProvider)
                 .plannedDuration(request.getPlannedDuration())
                 .currentPhase(determineFirstPhase(request))
+                .knowledgeBaseIds(knowledgeBaseIdsJson)
                 .build();
 
         VoiceInterviewSessionEntity saved = sessionRepository.save(session);

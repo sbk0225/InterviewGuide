@@ -108,6 +108,7 @@ export default function InterviewHubPage() {
             llmProvider: config.llmProvider,
             jdText: config.isCustomSkill ? config.parsedCustomJdText : undefined,
             customCategories: config.isCustomSkill ? config.customCategories : undefined,
+            knowledgeBaseIds: config.knowledgeBaseIds.length > 0 ? config.knowledgeBaseIds : undefined,
           },
         },
       });
@@ -124,6 +125,7 @@ export default function InterviewHubPage() {
             plannedDuration: config.plannedDuration,
             resumeId: config.resumeId,
             llmProvider: config.llmProvider,
+            knowledgeBaseIds: config.knowledgeBaseIds.length > 0 ? config.knowledgeBaseIds : undefined,
           },
         },
       });

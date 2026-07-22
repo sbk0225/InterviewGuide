@@ -14,6 +14,7 @@ export interface CreateSessionRequest {
   hrEnabled?: boolean;
   plannedDuration?: number;
   llmProvider?: string;
+  knowledgeBaseIds?: number[];
 }
 
 export interface SessionResponse {

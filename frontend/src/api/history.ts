@@ -52,6 +52,8 @@ export interface InterviewItem {
   strengths?: string[];
   improvements?: string[];
   referenceAnswers?: unknown[];
+  knowledgeBaseIds?: number[];
+  knowledgeBaseNames?: string[];
 }
 
 export interface AnswerItem {

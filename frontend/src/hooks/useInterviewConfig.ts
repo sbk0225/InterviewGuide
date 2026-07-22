@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { skillApi, type SkillDTO, type CategoryDTO } from '../api/skill';
 import { historyApi, type ResumeListItem } from '../api/history';
+import { knowledgeBaseApi, type KnowledgeBaseItem } from '../api/knowledgebase';
 import { getSkillIcon } from '../utils/skillIcons';
 
 export type InterviewMode = 'text' | 'voice';
@@ -59,6 +60,10 @@ export function useInterviewConfig(options?: {
   const [parsedCustomJdText, setParsedCustomJdText] = useState('');
   const [customCategories, setCustomCategories] = useState<CategoryDTO[]>([]);
   const [parsingJd, setParsingJd] = useState(false);
+  const [knowledgeBaseIds, setKnowledgeBaseIds] = useState<number[]>([]);
+  const [knowledgeBases, setKnowledgeBases] = useState<KnowledgeBaseItem[]>([]);
+  const [loadingKnowledgeBases, setLoadingKnowledgeBases] = useState(false);
+  const [kbSearchKeyword, setKbSearchKeyword] = useState('');
 
   const isCustomSkill = skillId === CUSTOM_SKILL_ID;
   const jdNeedsReparse = parsedCustomJdText.length > 0 && customJdText !== parsedCustomJdText;
@@ -85,6 +90,18 @@ export function useInterviewConfig(options?: {
       setResumes(data);
     } catch (err) {
       console.error('Failed to load resumes:', err);
+    }
+  };
+
+  const loadKnowledgeBases = async () => {
+    setLoadingKnowledgeBases(true);
+    try {
+      const data = await knowledgeBaseApi.getAllKnowledgeBases(undefined, 'COMPLETED');
+      setKnowledgeBases(data);
+    } catch (err) {
+      console.error('Failed to load knowledge bases:', err);
+    } finally {
+      setLoadingKnowledgeBases(false);
     }
   };
 
@@ -138,9 +155,14 @@ export function useInterviewConfig(options?: {
     jdNeedsReparse,
     isCustomStartDisabled,
     isCustomSkill,
+    knowledgeBaseIds, setKnowledgeBaseIds,
+    knowledgeBases,
+    loadingKnowledgeBases,
+    kbSearchKeyword, setKbSearchKeyword,
     // Actions
     loadSkills,
     loadResumes,
+    loadKnowledgeBases,
     handleParseJd,
     // Helpers
     getSkillIcon,

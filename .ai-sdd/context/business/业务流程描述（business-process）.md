@@ -1,89 +1,112 @@
 <!--
 【文档说明】
-承载内容：业务流程描述，承载端到端流程、参与方、分支、异常和流程图。
-适用范围：proposal/specs/design 阶段用于需求理解和业务建模；tasks/apply 阶段用于校准业务语义。
-填充指引：由需求文档、访谈纪要、现有系统文档、代码枚举和 context-update 补充；通用业务知识不要带省份、客户身份或单项目标记。
-加载建议：命中业务术语、流程、规则、核验或对象边界时加载。
+承载内容：AI面试平台核心业务流程描述。
+适用范围：design/specs 阶段用于理解业务上下文。
+填充指引：由实际代码流程和业务需求补充。
+加载建议：命中业务流程相关问题时加载。
 -->
-# 业务流程描述（Business Process）
-
-> 本文提供业务流程上下文的通用结构。具体流程、参与方、分支和系统交互由 context-update 按项目补充。
+# AI 面试平台 — 业务流程描述
 
 ---
 
-## 一、流程维护规则
+## 一、文字模拟面试流程
 
-| 项 | 要求 |
-|---|---|
-| 流程来源 | 需求原文、业务手册、页面流程、接口链路、后台任务和人工确认 |
-| 表达粒度 | 先写业务动作，再补系统动作；避免把代码细节混入业务流程 |
-| 分支记录 | 每个条件分支说明触发条件、失败提示和后续状态 |
-| 证据关联 | 关键步骤关联接口、表、枚举、配置或代码符号 |
-| 更新方式 | context-update 更新流程时同步检查业务规则、接口目录和数据模型 |
-
----
-
-## 二、流程清单索引
-
-| 流程编号 | 流程名称 | 触发场景 | 主要参与方 | 填充状态 |
-|----------|----------|----------|------------|----------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 待 context-update 补充 |
-
----
-
-## 三、单流程描述模板
-
-### 3.1 流程概览
-
-| 项 | 内容 |
-|----|------|
-| 流程名称 | 待补充 |
-| 业务目标 | 待补充 |
-| 触发条件 | 待补充 |
-| 结束条件 | 待补充 |
-
-### 3.2 流程图占位
-
-```mermaid
-flowchart TD
-    A([开始]) --> B[待补充：业务步骤]
-    B --> C{待补充：分支条件}
-    C -->|是| D[待补充]
-    C -->|否| E[待补充]
-    D --> F([结束])
-    E --> F
+```
+用户进入面试页 → 选择 Skill 方向 + 难度 → [可选]选择简历/JD
+    → 点击"开始面试"
+    → 系统创建面试会话（InterviewSessionService.createSession）
+    → InterviewQuestionService 生成题目
+        ├── 无简历：纯 Skill 方向出题
+        └── 有简历：简历题 60% + 方向题 40%
+    → 返回题目列表给前端
+    → [新增] 若选择了知识库：
+        ├── KnowledgeBaseVectorService.similaritySearch() 检索相关文档
+        ├── 检索结果注入 LLM Prompt
+        └── 检索失败/超时/低相似度 → 降级为纯 LLM 出题
+    → 用户逐题作答
+    → 每道题提交后：AnswerEvaluationService 实时评估（评分 + 反馈）
+    → 全部答完后：提交评估任务到 Redis Stream
+    → EvaluateStreamConsumer 异步生成综合评估报告
+    → 用户查看评估报告（含总分、优势、改进建议）
 ```
 
-### 3.3 流程步骤模板
+---
 
-| 步骤 | 业务动作 | 系统动作 | 关键输入 | 关键输出 | 证据 |
-|------|----------|----------|----------|----------|------|
-| 1 | 待补充 | 待补充 | 待补充 | 待补充 | 接口/表/页面 |
-| 2 | 待补充 | 待补充 | 待补充 | 待补充 | 待补充 |
+## 二、语音面试流程
+
+```
+用户进入语音面试页 → 选择 Skill 方向 + 难度
+    → 创建语音面试会话（VoiceInterviewService.createSession）
+    → 建立 WebSocket 连接
+    → 系统出题 + TTS 语音播报
+    → 用户语音回答 → ASR 转文字
+    → 实时字幕显示（WebSocket 推送）
+    → 评估阶段：提交到 Redis Stream 异步处理
+    → 生成评估报告（含发音、流畅度、内容评分）
+```
 
 ---
 
-## 四、异常与分支模板
+## 三、知识库 RAG 流程
 
-| 场景 | 触发条件 | 处理方式 | 用户可见结果 | 后台状态 |
-|------|----------|----------|--------------|----------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 待补充 |
+```
+用户上传文档（PDF/DOCX/TXT/MD）
+    → FileStorageService 写入 RustFS (S3)
+    → 用户点击"向量化"
+    → VectorizeStreamProducer 发送任务到 Redis Stream
+    → VectorizeStreamConsumer 异步处理：
+        ├── DocumentParseService 解析文档内容
+        ├── TextCleaningService 清洗文本
+        ├── 分块（Chunking）
+        └── EmbeddingModel 向量化 → 存入 PgVectorStore
+    → 向量化完成后，用户可进行 RAG 查询
+    → KnowledgeBaseQueryService 接收查询
+    → KnowledgeBaseVectorService.similaritySearch() 检索相关文档
+    → 检索结果注入 LLM Prompt → 生成增强回答（SSE 流式返回）
+```
 
 ---
 
-## 五、系统交互映射模板
+## 四、简历分析流程
 
-| 流程环节 | 前端 | BFF/PSV | BSV/业务服务 | 外部系统/后台任务 |
-|---------|------|---------|--------------|------------------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 待补充 |
+```
+用户上传简历（PDF/DOCX）
+    → FileStorageService 写入 RustFS
+    → ResumeParseService 解析文档内容
+    → AnalyzeStreamProducer 发送分析任务到 Redis Stream
+    → AnalyzeStreamConsumer 异步处理：
+        ├── LLM 分析简历内容
+        ├── 生成评分、优缺点、匹配度
+        └── 持久化到 resume_analyses 表
+    → 前端轮询或 SSE 获取分析结果
+```
 
 ---
 
-## 六、关键设计要点
+## 五、面试日程管理流程
 
-| 要点 | 说明 |
-|------|------|
-| 前后端职责 | 前端负责交互和轻量校验，权威业务规则在后端 |
-| 幂等 | 正式提交、外部调用和后台任务必须设计幂等键 |
-| 状态机 | 有状态对象需明确状态流转与终态 |
-| 证据 | 流程图中的每个系统动作应能追溯到接口、配置、表或代码 |
+```
+用户输入面试日程文本（自然语言或结构化）
+    → InterviewScheduleController 接收请求
+    → InterviewParseService 调用 LLM 解析日程
+    → 提取：日期、时间、公司、职位、面试形式
+    → InterviewScheduleService 持久化
+    → InterviewScheduleStatusUpdater 定时更新日程状态
+    → 前端日历视图展示
+```
+
+---
+
+## 六、LLM 提供商管理流程
+
+```
+管理员打开设置页
+    → LlmProviderController 列出已有提供商
+    → 新增提供商：
+        ├── 填写 API Key、Base URL、模型名
+        ├── ApiKeyEncryptionService 加密存储 API Key
+        └── LlmProviderBootstrapService 启动时自动注册
+    → 设置默认提供商
+    → LlmProviderRegistry 动态管理 ChatClient 缓存
+    → 面试/知识库/简历等模块通过 Registry 获取 ChatClient
+```

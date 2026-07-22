@@ -103,6 +103,9 @@ public class VoiceInterviewSessionEntity {
     @Column(name = "evaluate_error", length = 500)
     private String evaluateError;
 
+    @Column(name = "knowledge_base_ids", columnDefinition = "TEXT")
+    private String knowledgeBaseIds;
+
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();

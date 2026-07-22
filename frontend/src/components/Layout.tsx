@@ -53,6 +53,7 @@ export default function Layout() {
             difficulty: config.difficulty,
             questionCount: config.questionCount,
             llmProvider: config.llmProvider,
+            knowledgeBaseIds: config.knowledgeBaseIds,
           },
         },
       });
@@ -74,6 +75,7 @@ export default function Layout() {
           plannedDuration: config.plannedDuration,
           resumeId: config.resumeId,
           llmProvider: config.llmProvider,
+          knowledgeBaseIds: config.knowledgeBaseIds,
         },
       },
     });

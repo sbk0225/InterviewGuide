@@ -11,6 +11,8 @@ import interview.guide.modules.interview.model.InterviewReportDTO;
 import interview.guide.modules.interview.model.InterviewSessionEntity;
 import interview.guide.modules.interview.repository.InterviewAnswerRepository;
 import interview.guide.modules.interview.repository.InterviewSessionRepository;
+import interview.guide.modules.interview.repository.InterviewSessionKnowledgeBaseRepository;
+import interview.guide.modules.interview.model.InterviewSessionKnowledgeBaseEntity;
 import interview.guide.modules.resume.model.ResumeEntity;
 import interview.guide.modules.resume.repository.ResumeRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class InterviewPersistenceService {
     private final InterviewSessionRepository sessionRepository;
     private final InterviewAnswerRepository answerRepository;
     private final ResumeRepository resumeRepository;
+    private final InterviewSessionKnowledgeBaseRepository knowledgeBaseRepository;
     private final ObjectMapper objectMapper;
     
     /**
@@ -49,7 +52,8 @@ public class InterviewPersistenceService {
                                               List<InterviewQuestionDTO> questions,
                                               String llmProvider,
                                               String skillId,
-                                              String difficulty) {
+                                              String difficulty,
+                                              List<Long> knowledgeBaseIds) {
         try {
             InterviewSessionEntity session = new InterviewSessionEntity();
             session.setSessionId(sessionId);
@@ -61,6 +65,11 @@ public class InterviewPersistenceService {
             session.setSkillId(skillId != null ? skillId : InterviewDefaults.SKILL_ID);
             session.setDifficulty(difficulty != null ? difficulty : InterviewDefaults.DIFFICULTY);
 
+            // 知识库关联：JSON 序列化冗余字段 + 关联表写入
+            if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
+                session.setKnowledgeBaseIds(objectMapper.writeValueAsString(knowledgeBaseIds));
+            }
+
             // 简历可选：有 resumeId 则关联简历
             if (resumeId != null) {
                 Optional<ResumeEntity> resumeOpt = resumeRepository.findById(resumeId);
@@ -68,7 +77,23 @@ public class InterviewPersistenceService {
             }
 
             InterviewSessionEntity saved = sessionRepository.save(session);
-            log.info("面试会话已保存: sessionId={}, skillId={}, resumeId={}", sessionId, skillId, resumeId);
+
+            // 知识库关联表写入
+            if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
+                List<InterviewSessionKnowledgeBaseEntity> entities = knowledgeBaseIds.stream()
+                    .map(kbId -> {
+                        InterviewSessionKnowledgeBaseEntity entity = new InterviewSessionKnowledgeBaseEntity();
+                        entity.setSessionId(sessionId);
+                        entity.setKnowledgeBaseId(kbId);
+                        entity.setCreatedAt(LocalDateTime.now());
+                        return entity;
+                    })
+                    .toList();
+                knowledgeBaseRepository.saveAll(entities);
+                log.info("知识库关联已写入: sessionId={}, kbIds={}, count={}", sessionId, knowledgeBaseIds, entities.size());
+            }
+
+            log.info("面试会话已保存: sessionId={}, skillId={}, resumeId={}, knowledgeBaseIds={}", sessionId, skillId, resumeId, knowledgeBaseIds);
 
             return saved;
         } catch (JacksonException e) {

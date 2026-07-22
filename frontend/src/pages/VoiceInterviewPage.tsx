@@ -26,6 +26,7 @@ export default function VoiceInterviewPage() {
       plannedDuration: number;
       resumeId?: number;
       llmProvider?: string;
+      knowledgeBaseIds?: number[];
     };
     voiceSessionId?: number;
   } | null) || {};
@@ -375,6 +376,7 @@ export default function VoiceInterviewPage() {
     plannedDuration: number;
     resumeId?: number;
     llmProvider?: string;
+    knowledgeBaseIds?: number[];
   }) => {
     setError(null);
     setConnectionStatus('connecting');
@@ -390,6 +392,7 @@ export default function VoiceInterviewPage() {
         plannedDuration: config.plannedDuration,
         resumeId: config.resumeId,
         llmProvider: config.llmProvider,
+        knowledgeBaseIds: config.knowledgeBaseIds,
       });
 
       setSessionId(session.sessionId);
@@ -452,6 +455,7 @@ export default function VoiceInterviewPage() {
         plannedDuration: presetVoiceConfig.plannedDuration,
         resumeId: presetVoiceConfig.resumeId,
         llmProvider: presetVoiceConfig.llmProvider,
+        knowledgeBaseIds: presetVoiceConfig.knowledgeBaseIds,
       });
     } else if (resumeSessionId) {
       autoStartRef.current = true;

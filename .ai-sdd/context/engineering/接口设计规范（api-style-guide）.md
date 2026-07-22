@@ -1,121 +1,171 @@
 <!--
 【文档说明】
-承载内容：接口设计规范，承载接口分类、命名、参数、返回、错误码、复用和注册边界。
-适用范围：specs/design/tasks/apply 阶段用于新增、修改或复用接口。
-填充指引：由现有接口代码、API Registry、服务注册、网关配置和 context-update 补充；接口事实以源码和注册配置为准。
-加载建议：命中新接口、接口复用、参数契约、返回码或服务注册时加载。
+承载内容：AI面试平台 REST API 设计规范。
+适用范围：specs/design/tasks/apply 阶段用于新增或修改接口。
+填充指引：由实际 Controller 代码和 DTO 扫描补充。
+加载建议：命中新接口、接口复用、参数契约或返回码时加载。
 -->
-# 接口设计规范（API Style Guide）
+# AI 面试平台 — 接口设计规范
 
-> 本文约束接口设计时需要确认的结构和证据。具体协议、serviceCode、类名、包路径、错误码和注册方式以目标项目为准。
-
----
-
-## 一、接口分类
-
-| 接口类型 | 所属层次 | 调用方式 | 说明 |
-|---|---|---|---|
-| 页面接口 | 前端 ↔ BFF/PSV | HTTP/网关/项目封装 | 面向页面交互和展示契约 |
-| 门面接口 | BFF/PSV/BSV 对外 | CSF/CSV/HTTP | 对调用方暴露稳定能力 |
-| 内部 SV | 中心内部服务 | 本地 ServiceFactory/DI | 业务编排和领域能力 |
-| DAO/数据接口 | 数据访问层 | 本地调用 | 不对页面或外部系统暴露 |
-| 外部适配接口 | 跨中心/第三方 | CSF/HTTP/MQ | 封装协议、签名、报文和异常 |
+> 协议：HTTP/HTTPS · 格式：JSON · 文档：SpringDoc OpenAPI (Swagger)
 
 ---
 
-## 二、命名规范
+## 一、URL 设计
 
-| 元素 | 命名模式 | 说明 |
-|---|---|---|
-| 接口类 | `I{Domain}{Layer}` | 与目标项目既有后缀保持一致，如 SV/CSV/DAO |
-| 实现类 | `{Domain}{Layer}Impl` | 接口去 `I` 加 `Impl` 是常见模式 |
-| 方法名 | 动词 + 业务对象 | 表达动作语义，避免只写 `handle`/`process` |
-| DTO/VO | `Input/Output` 或 `{Action}In/Out` | 跟随目标仓库命名习惯 |
-| serviceCode | `中心编码_服务接口名_服务方法名` | 见 §八权威命名规则；真实值必须从注册配置确认 |
+### 1.1 命名规范
 
-### 2.1 CSV/SV 对外方法签名约定
+```
+GET    /api/{module}/{resource}           # 列表
+GET    /api/{module}/{resource}/{id}      # 详情
+POST   /api/{module}/{resource}           # 创建
+PUT    /api/{module}/{resource}/{id}      # 更新
+DELETE /api/{module}/{resource}/{id}      # 删除
+```
 
-所有通过 CSF 对外暴露的 CSV 接口及其委托的 SV 接口，方法签名必须遵循以下统一约定：
+### 1.2 现有接口一览
 
-| 层 | 接口签名 | 说明 |
-|---|---------|------|
-| CSV（CSF 门面） | `Map {methodName}(Map input) throws Exception` | **必须**遵循，对外暴露的 CSF 服务入口 |
-| SV（业务服务） | 不强制；可使用强类型入参或 `Map`，跟随目标仓库同域既有 SV 风格 | CSV 委托的业务逻辑核心 |
+| 方法 | 路径 | 模块 | 说明 |
+|------|------|------|------|
+| GET | `/api/interview/sessions` | interview | 面试会话列表 |
+| POST | `/api/interview/sessions` | interview | 创建面试会话（入参新增 knowledgeBaseIds: List<Long>, 可选） |
+| GET | `/api/interview/sessions/{id}` | interview | 获取会话详情（出参新增 knowledgeBaseIds: List<Long>, knowledgeBaseDegraded: boolean） |
+| DELETE | `/api/interview/sessions/{id}` | interview | 删除会话 |
+| POST | `/api/interview/sessions/{id}/answers` | interview | 提交答案 |
+| GET | `/api/interview/sessions/{id}/report` | interview | 获取评估报告 |
+| GET | `/api/interview/skills` | interview | 面试方向列表 |
+| POST | `/api/voice-interview/sessions` | voiceinterview | 创建语音面试（入参新增 knowledgeBaseIds: List<Long>, 可选） |
+| GET | `/api/voice-interview/sessions/{id}` | voiceinterview | 语音面试详情 |
+| GET | `/api/knowledgebase/list` | knowledgebase | 知识库列表 |
+| POST | `/api/knowledgebase/upload` | knowledgebase | 上传知识库 |
+| GET | `/api/knowledgebase/{id}` | knowledgebase | 知识库详情 |
+| DELETE | `/api/knowledgebase/{id}` | knowledgebase | 删除知识库 |
+| PUT | `/api/knowledgebase/{id}` | knowledgebase | 更新知识库 |
+| GET | `/api/knowledgebase/categories` | knowledgebase | 分类列表 |
+| POST | `/api/knowledgebase/query` | knowledgebase | RAG 查询 |
+| POST | `/api/resume/upload` | resume | 上传简历 |
+| GET | `/api/resume/list` | resume | 简历列表 |
+| GET | `/api/resume/{id}` | resume | 简历详情 |
+| DELETE | `/api/resume/{id}` | resume | 删除简历 |
+| GET | `/api/resume/{id}/analysis` | resume | 简历分析结果 |
+| GET | `/api/schedule/list` | interviewschedule | 日程列表 |
+| POST | `/api/schedule/parse` | interviewschedule | 解析日程 |
+| GET | `/api/llm-provider` | llmprovider | LLM 提供商列表 |
+| POST | `/api/llm-provider` | llmprovider | 新增提供商 |
+
+---
+
+## 二、请求规范
+
+### 2.1 请求体
+
+```java
+// 使用 Java record 或 class + @Valid
+// d:\SSM\repository\InterviewGuide\app\src\main\java\interview\guide\modules\interview\model\CreateInterviewRequest.java
+public record CreateInterviewRequest(
+    String llmProvider,
+    String skillId,
+    String difficulty,
+    Integer questionCount,
+    Long resumeId,
+    String customJdText,
+    Boolean forceCreate,
+    List<Long> knowledgeBaseIds  // 可选，关联知识库ID列表，为空时沿用纯LLM出题
+) {}
 
 **规则：**
+- 使用 Java record 作为 DTO（简洁、不可变）
+- 必填字段在 Controller 层手动校验或使用 `@Valid`
+- 文件上传使用 `@RequestParam MultipartFile`
+- knowledgeBaseIds 为可选字段，默认 null/empty，不选择知识库时不影响现有流程
 
-- CSV 层入参统一使用 `Map`（裸类型），参数名 `input`；出参统一使用 `Map`（裸类型）
-- CSV 层异常统一抛 `throws Exception`
-- 方法名使用动词 + 业务对象的 camelCase 命名（如 `terminalCheck`、`saveImeiInfo`、`queryProfileStatus`）
-- CSV 实现类中方法体仅做参数转换和委托，不写业务逻辑
-- 本约定适用于**所有 CSV/CSF 对外接口**，不限于特定调用模式（OPF、CBOSS、纯业务编排等）
+### 2.2 路径参数与查询参数
 
-> DAO 层方法签名使用强类型入参（Bean/IValue），不遵循此约定。详见 AppFrame2数据层 §11.9。
+```java
+@GetMapping("/api/interview/sessions/{sessionId}")
+public Result<InterviewSessionDTO> getSession(@PathVariable String sessionId) { ... }
 
----
-
-## 三、参数规范
-
-| 规范项 | 要求 |
-|---|---|
-| 必填字段 | 明确必填、默认值、空字符串和空集合口径 |
-| 业务主键 | 使用项目已有字段名和类型，不自行发明 |
-| 枚举字段 | 引用枚举字典或常量证据，写明未知值处理 |
-| 时间字段 | 明确格式、时区、精度和边界 |
-| 敏感字段 | 传输、日志和测试样本必须脱敏 |
+@GetMapping("/api/knowledgebase/list")
+public Result<List<KnowledgeBaseListItemDTO>> getAllKnowledgeBases(
+    @RequestParam(required = false) String sortBy,
+    @RequestParam(required = false) String vectorStatus) { ... }
+```
 
 ---
 
-## 四、返回值与异常约定
+## 三、响应规范
 
-### 4.1 页面/BFF 返回
+### 3.1 统一响应体
 
-| 字段 | 说明 |
-|---|---|
-| retCode/status | 成功、业务失败、系统失败的统一编码 |
-| retMessage/message | 面向用户或调用方的错误描述 |
-| data/body | 业务数据主体，空结果口径需明确 |
-| page/pageInfo | 分页查询时记录页码、总数、页大小 |
+```json
+// 成功
+{"code": 200, "message": "success", "data": {...}}
 
-### 4.2 BSV/内部服务返回
+// 失败
+{"code": 3001, "message": "面试会话不存在", "data": null}
+```
 
-| 场景 | 要求 |
-|---|---|
-| 业务失败 | 使用项目统一业务异常或错误码 |
-| 系统异常 | 保留堆栈日志，门面层转换为协议错误 |
-| 下游失败 | 记录下游服务、错误码、请求摘要和响应摘要 |
-| 部分成功 | 明确是否允许、如何返回明细和补偿策略 |
+### 3.2 错误码体系
 
----
+| 范围 | 模块 | 示例 |
+|------|------|------|
+| 1xxx | 通用 | 400 参数错误, 404 资源不存在, 500 服务器错误 |
+| 2xxx | 简历 | 2001 简历不存在, 2006 文件类型不支持 |
+| 3xxx | 面试 | 3001 会话不存在, 3006 问题生成失败 |
+| 4xxx | 存储 | 4001 文件上传失败 |
+| 5xxx | 导出 | 5001 PDF 导出失败 |
+| 6xxx | 知识库 | 6001 知识库不存在, 6006 向量化失败 |
+| 7xxx | AI 服务 | 7001 AI 不可用, 7002 超时, 7004 密钥无效 |
 
-## 五、服务注册与发布约束
+### 3.3 流式响应（SSE）
 
-> 服务注册的技术实现（defaults.xml、appframe-service.xml、pluginservice.xml 结构、数据源映射）见 [编码规范/服务注册配置](编码规范与约定（coding-conventions）/服务注册配置（service-registration）.md)。本节聚焦接口设计时的注册约束。
-
-| 场景 | 要求 |
-|---|---|
-| 新增 CSF/CSV | 同步接口类、实现类、服务注册、接口目录和调用方说明 |
-| 新增页面接口 | 同步网关路径/serviceCode、权限、前端调用和 mock 映射 |
-| 修改既有接口 | 评估兼容性，列出调用方和字段变更影响 |
-| 废弃接口 | 标明替代接口、迁移范围和下线条件 |
+```java
+@PostMapping(value = "/api/knowledgebase/query", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux<QueryResponse> query(@RequestBody QueryRequest request) { ... }
+```
 
 ---
 
-## 六、接口复用流程
+## 四、Controller 编码模板
 
-1. 从 `system/系统接口目录`、`system/api-drilldown`、GitNexus 和 API Registry 查候选接口。
-2. 对比候选接口的入参、返回、副作用、权限、性能和错误口径。
-3. 能复用时优先做适配层或参数转换；不能复用时说明差异。
-4. 新增接口后更新接口目录、方法级下钻资料和相关测试。
+```java
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@Tag(name = "模块中文名", description = "模块功能描述")
+public class XxxController {
+
+    private final XxxService xxxService;
+
+    @GetMapping("/api/xxx")
+    public Result<List<XxxDTO>> list() {
+        return Result.success(xxxService.list());
+    }
+
+    @PostMapping("/api/xxx")
+    @RateLimit(dimension = RateLimit.Dimension.GLOBAL, count = 5)
+    public Result<XxxDTO> create(@RequestBody @Valid CreateXxxRequest request) {
+        log.info("创建xxx: {}", request);
+        return Result.success(xxxService.create(request));
+    }
+}
+```
 
 ---
 
-## 七、禁止事项
+## 五、WebSocket 接口
 
-| 禁止项 | 替代方案 |
-|---|---|
-| 未查接口目录直接新增平行接口 | 先完成复用检索和差异说明 |
-| 在页面接口中暴露内部 BO/DAO 对象 | 使用稳定 DTO/VO |
-| 在业务代码中散落远程服务码 | 通过适配层或常量集中管理 |
-| 返回内部异常堆栈给前端 | 记录日志并转换为统一错误 |
-| 编造字段、枚举或接口编号 | 从源码、配置或人工确认中获取 |
+语音面试模块使用 WebSocket 进行实时通信：
+
+- 端点：`ws://host/ws/voice-interview/{sessionId}`
+- 协议：JSON 消息（`WebSocketControlMessage`, `WebSocketSubtitleMessage`）
+- 管理：`VoiceInterviewWebSocketHandler` + `WebSocketConfig`
+
+---
+
+## 六、禁止项
+
+- 禁止在 Controller 中直接返回 Entity（必须转换为 DTO）
+- 禁止在 GET 请求中使用 `@RequestBody`
+- 禁止接口路径使用动词（如 `/getUser`, `/createOrder`）
+- 禁止暴露内部异常堆栈给前端

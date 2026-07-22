@@ -102,6 +102,12 @@
   stage: design
   load_policy: stage-end
 
+- path: sdd/设计决策记录（design-decisions）.md
+  summary: "关键设计决策记录（D1/D2/D3等），包含决策内容、理由和被否决方案"
+  scope: all
+  stage: design
+  load_policy: stage-end
+
 - path: sdd/分层任务模板（layered-task-template）.md
   summary: "后端分层任务的标准 Phase 结构模板"
   scope: backend
