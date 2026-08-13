@@ -864,6 +864,25 @@ export default function SettingsPage() {
                   )}
                 </div>
               </div>
+
+              {/* Interview Defaults */}
+              <div className="mt-6">
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-4">
+                  面试默认值
+                </h2>
+                <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                  <dl className="space-y-3">
+                    <ConfigRow label="出题模式" value="LLM 出题（默认）" />
+                    <ConfigRow label="混合比例" value="50%（题库 50% + LLM 50%）" />
+                    <ConfigRow label="默认面试主题" value="Java 后端" />
+                    <ConfigRow label="默认难度" value="中级" />
+                  </dl>
+                  <p className="mt-3 text-xs text-slate-400">
+                    出题模式可在创建面试时选择：纯 LLM 出题、从题库出题、或混合出题（题库+LLM 混合）。
+                    混合比例仅在混合模式生效。
+                  </p>
+                </div>
+              </div>
           </motion.div>
         </AnimatePresence>
       )}

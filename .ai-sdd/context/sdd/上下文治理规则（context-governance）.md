@@ -34,7 +34,7 @@
 | 产物/问题中出现 | 必须路由到 |
 | --- | --- |
 | 表、字段、索引、DDL、SQL、DAO、BO、Engine、AppFrame2 持久化 | `engineering/数据库设计规范（database-conventions）.md`，必要时 `data/核心数据模型（data-model）/` |
-| CSF、BSV、PSV、网关、serviceCode、接口入参/出参、跨中心调用 | `engineering/接口设计规范（api-style-guide）.md`，必要时 `system/api-drilldown/` 与 `system/系统接口目录（api-catalog）/` |
+| CSF、BSV、PSV、网关、serviceCode、接口入参/出参、跨中心调用 | `engineering/接口设计规范（api-style-guide）.md`，必要时 `system/api-drilldown/` 与 `system/api-catalog/` |
 | PC/H5 页面调用、网关协议、Header、AES、签字页跳转、前端接口响应处理 | `engineering/前端通信协议规范（frontend-gateway-protocol）.md` |
 | ET、Task、流程实例、后台调度、前置/后置/参数补全、幂等、任务终态 | `engineering/ET后台调度组件编码指南（et-dispatch-guide）.md` 与相关 `code-patterns` |
 | 典型业务/技术场景（直接命中或子流程引用，以 design-playbooks 目录为准） | `system/设计手册（design-playbooks）/README.md`，再按命中模式读具体 playbook；主 playbook 的扩展点引用子 playbook 时，仅在涉及该扩展点时加载子 playbook |

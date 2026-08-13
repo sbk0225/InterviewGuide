@@ -92,7 +92,73 @@
 
 ---
 
-## 六、context-update 更新要求
+## 六、本项目实际架构（AI 面试平台）
+
+> 本项目（AI 面试平台）采用**单体应用**架构，后端为 Controller → Service 两层，与通用模板的 BSV/PSV 多层架构不同。
+
+### 6.1 架构总览
+
+```text
+前端应用（React 18 + TypeScript + Vite）
+  -> HTTP REST API 或 WebSocket
+    -> Controller（REST API 入口/WebSocket 处理器）
+      -> Service（业务逻辑实现）
+        -> Repository（JPA 数据访问）
+          -> PostgreSQL（含 pgvector 向量扩展）
+    -> 缓存层（Redis）
+    -> 文件存储（RustFS/S3）
+    -> AI 模型（Spring AI 2.0 + DashScope/OpenAI 兼容）
+```
+
+### 6.2 仓库与模块
+
+| 仓库 | 类型 | 语言/框架 | 说明 |
+|------|------|----------|------|
+| `app/` | 后端服务 | Java 21, Spring Boot 4.0, Gradle | 单体后端，提供 REST API 和 WebSocket |
+| `frontend/` | 前端应用 | React 18, TypeScript, Vite 5, Tailwind CSS 4 | 前端页面，通过 HTTP 调用后端 |
+
+### 6.3 后端模块划分
+
+| 模块 | 包路径 | 说明 |
+|------|-------|------|
+| interview | `interview.guide.modules.interview` | 文字面试会话、回答评估、报告生成 |
+| interviewschedule | `interview.guide.modules.interviewschedule` | 面试排期管理、简历解析 |
+| knowledgebase | `interview.guide.modules.knowledgebase` | 知识库管理、文档解析、向量化、RAG 聊天 |
+| resume | `interview.guide.modules.resume` | 简历上传、解析、评分 |
+| voiceinterview | `interview.guide.modules.voiceinterview` | 语音面试（WebSocket）、ASR/TTS |
+| llmprovider | `interview.guide.modules.llmprovider` | LLM 提供商配置管理 |
+| common | `interview.guide.common` | 通用能力：AI 配置、异常处理、缓存、文件存储 |
+| infrastructure | `interview.guide.infrastructure` | 基础设施：导出、文件处理、Mapper、Redis |
+
+### 6.4 数据层
+
+| 组件 | 说明 |
+|------|------|
+| 主数据库 | PostgreSQL（含 pgvector 扩展，支持向量相似度搜索） |
+| 缓存 | Redis（面试会话缓存、通用缓存） |
+| 文件存储 | RustFS/S3（简历文件、知识库文档） |
+| ORM | Spring Data JPA |
+
+### 6.5 AI 集成
+
+| 能力 | 技术 | 说明 |
+|------|------|------|
+| 大模型调用 | Spring AI 2.0 + DashScope（阿里云，OpenAI 兼容模式） | 面试问题生成、回答评估、报告生成 |
+| 向量嵌入 | Spring AI pgvector | 知识库文档向量化与相似度搜索 |
+| 语音识别 | DashScope ASR | 语音面试实时语音转文字 |
+| 语音合成 | DashScope TTS | 语音面试文字转语音 |
+| 文档解析 | Apache Tika | PDF、DOCX、TXT 文档解析 |
+
+### 6.6 与通用分层模型的差异
+
+| 通用分层 | 本项目对应 | 差异说明 |
+|---------|-----------|----------|
+| PSV/BFF | 无独立 BFF 层 | 本项目为单体后端，Controller 直接承接前端请求 |
+| BSV-CSF | 无独立 CSF 门面 | 本项目无跨中心 CSF 调用，Service 直接对外 |
+| BSV-Service | Service 层 | 业务逻辑集中在 Service 实现 |
+| DAO/BO/Engine | Repository（JPA） | 使用 Spring Data JPA Repository 替代传统 DAO/BO |
+
+## 七、context-update 更新要求
 
 发现目标项目真实分层后，同步更新：
 

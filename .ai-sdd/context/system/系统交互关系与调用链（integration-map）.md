@@ -15,7 +15,13 @@
 
 | 调用方 | 被调用方 | 交互方式 | 数据方向 | 说明 | 证据 |
 |--------|----------|----------|----------|------|------|
-| 待补充 | 待补充 | HTTP/CSF/MQ/本地调用 | 读/写/通知 | 待补充 | GitNexus/API/配置 |
+| 前端应用 | 后端 Controller | HTTP REST API | 读写 | 所有业务功能：面试、排期、知识库、简历、LLM 配置 | `Controller` 类源码 |
+| 前端应用 | 后端 WebSocket Handler | WebSocket | 双向 | 语音面试实时音频流与字幕 | `VoiceInterviewWebSocketHandler` |
+| 后端 Service | DashScope 大模型 | HTTP（Spring AI OpenAI 协议） | 写/读 | 面试问题生成、回答评估、简历评分、文本嵌入 | `LlmProviderRegistry` |
+| 后端 Service | PostgreSQL | JDBC（JPA Repository） | 读写 | 业务数据持久化 | `*Repository` 接口 |
+| 后端 Service | pgvector | PostgreSQL 扩展（JPA） | 读写 | 知识库向量相似度搜索 | `VectorRepository` |
+| 后端 Service | Redis | Spring Data Redis | 读写 | 面试会话缓存、异步任务状态 | `RedisService` |
+| 后端 Service | RustFS/S3 | AWS S3 SDK | 写/读 | 简历文件、知识库文档的存储与读取 | `FileStorageService` |
 
 ---
 
@@ -119,7 +125,11 @@ flowchart LR
 
 | 接口名称 | 外部系统 | 协议 | 调用方向 | 超时/重试 | 证据 |
 |---------|---------|------|---------|----------|------|
-| 待补充 | 待补充 | HTTP/CSF/MQ | 出站/入站 | 待补充 | API 文档/适配层 |
+| DashScope 大模型推理 | 阿里云 DashScope | HTTP（OpenAI 兼容 REST API） | 出站 | 默认 Spring AI 超时配置，重试由 `StructuredOutputInvoker` 管理 | `LlmProviderRegistry`, `StructuredOutputInvoker` |
+| DashScope 文本嵌入 | 阿里云 DashScope | HTTP（OpenAI 兼容 REST API） | 出站 | 默认 Spring AI 超时配置 | `LlmProviderRegistry` |
+| DashScope ASR 语音识别 | 阿里云 DashScope | WebSocket/HTTP | 出站 | 实时流式处理 | `QwenAsrService` |
+| DashScope TTS 语音合成 | 阿里云 DashScope | HTTP | 出站 | 实时流式处理 | `DashscopeLlmService` |
+| RustFS/S3 文件存储 | RustFS/S3 兼容存储 | AWS S3 REST API | 出站 | 由 S3 SDK 管理 | `FileStorageService`, `S3Config` |
 
 ---
 

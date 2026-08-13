@@ -4,11 +4,11 @@ import {
   X, Sparkles, FileText, Mic,
   FileStack, ChevronDown, ChevronUp, Loader2, Database, Search
 } from 'lucide-react';
-import { useInterviewConfig, CUSTOM_SKILL_ID, DIFFICULTY_OPTIONS, type InterviewMode, type Difficulty } from '../hooks/useInterviewConfig';
+import { useInterviewConfig, CUSTOM_SKILL_ID, DIFFICULTY_OPTIONS, type InterviewMode, type Difficulty, type QuestionMode } from '../hooks/useInterviewConfig';
 import { getSkillIcon } from '../utils/skillIcons';
 
 // Re-export for backward compatibility
-export type { InterviewMode, Difficulty };
+export type { InterviewMode, Difficulty, QuestionMode };
 export { DIFFICULTY_OPTIONS };
 
 export interface UnifiedInterviewConfig {
@@ -27,6 +27,8 @@ export interface UnifiedInterviewConfig {
   customJdText?: string;
   customCategories?: import('../api/skill').CategoryDTO[];
   knowledgeBaseIds?: number[];
+  questionMode?: QuestionMode;
+  hybridRatio?: number;
 }
 
 interface UnifiedInterviewModalProps {
@@ -90,6 +92,8 @@ export default function UnifiedInterviewModal({
       customJdText: config.isCustomSkill ? config.parsedCustomJdText : undefined,
       customCategories: config.isCustomSkill ? config.customCategories : undefined,
       knowledgeBaseIds: config.knowledgeBaseIds.length > 0 ? config.knowledgeBaseIds : undefined,
+      questionMode: config.questionMode,
+      hybridRatio: config.questionMode === 'hybrid' ? config.hybridRatio : undefined,
     });
   };
 
@@ -439,7 +443,65 @@ export default function UnifiedInterviewModal({
                         </div>
                       )}
 
-                      {/* 知识库增强 */}
+                      {/* 出题模式 */}
+                      <div className="bg-gradient-to-br from-emerald-50/80 to-teal-50/80 dark:from-emerald-900/20 dark:to-teal-900/10 rounded-xl p-4 border border-emerald-100 dark:border-emerald-800/30">
+                        <div className="flex items-center gap-3 mb-3">
+                          <Sparkles className="w-5 h-5 text-emerald-500" />
+                          <p className="font-semibold text-sm text-emerald-900 dark:text-emerald-100">
+                            出题模式
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 mb-3">
+                          {([
+                            { value: 'llm_only' as QuestionMode, label: 'LLM 出题', desc: 'AI 智能出题' },
+                            { value: 'from_bank' as QuestionMode, label: '从题库出题', desc: '选自收藏题目' },
+                            { value: 'hybrid' as QuestionMode, label: '混合出题', desc: '题库 + LLM 混合' },
+                          ]).map(opt => {
+                            const selected = config.questionMode === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                onClick={() => config.setQuestionMode(opt.value)}
+                                className={`py-2 px-3 rounded-xl border-2 transition-all duration-200 text-center
+                                  ${selected
+                                    ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-900/20'
+                                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'
+                                  }`}
+                              >
+                                <p className={`text-sm font-semibold ${selected ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-300'}`}>
+                                  {opt.label}
+                                </p>
+                                <p className="text-[11px] text-slate-400">{opt.desc}</p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {config.questionMode === 'hybrid' && (
+                          <div className="bg-white dark:bg-slate-800 rounded-lg p-3 border border-emerald-100 dark:border-emerald-800/30">
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="text-sm text-slate-600 dark:text-slate-400">题库题占比</p>
+                              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{config.hybridRatio}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min="10"
+                              max="90"
+                              step="10"
+                              value={config.hybridRatio}
+                              onChange={e => config.setHybridRatio(parseInt(e.target.value))}
+                              className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer
+                                [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4
+                                [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full
+                                [&::-webkit-slider-thumb]:bg-emerald-500 [&::-webkit-slider-thumb]:cursor-pointer
+                                [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:shadow-emerald-500/30"
+                            />
+                            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                              <span>LLM 多</span>
+                              <span>题库多</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                       <div className="bg-gradient-to-br from-amber-50/80 to-orange-50/80 dark:from-amber-900/20 dark:to-orange-900/10 rounded-xl p-4 border border-amber-100 dark:border-amber-800/30">
                         <div className="flex items-center gap-3 mb-3">
                           <Database className="w-5 h-5 text-amber-500" />

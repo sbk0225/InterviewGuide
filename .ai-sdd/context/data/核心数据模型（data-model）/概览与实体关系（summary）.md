@@ -15,7 +15,7 @@
 
 | 数据域 | 英文标识 | 核心实体 | 主责系统 | 说明 |
 |--------|---------|---------|----------|------|
-| 待补充 | 待补充 | 待补充 | 待确认 | 待 context-update 补充 |
+| 题库 | Question Bank | question_bank, question_bank_tags | 面试服务后端 | 用户收藏的面试题目集合，支持标签分类、笔记和复用出题 |
 
 ---
 
@@ -23,34 +23,52 @@
 
 | 实体 | 业务含义 | 常见关系 | 证据来源 |
 |------|----------|----------|----------|
-| 待补充 | 待补充 | 待补充 | DDL/.bo/DAO/接口 |
+| question_bank | 收藏的面试题目 | interview_session 一对多 | PRD-面试问题收藏与题库管理.md |
+| question_bank_tags | 用户自定义标签 | question_bank 多对多（通过标签名关联） | PRD-面试问题收藏与题库管理.md |
 
 ---
 
-## 三、实体关系图占位
+## 三、实体关系图
 
 ```mermaid
 erDiagram
-    ENTITY_A ||--o{ ENTITY_B : "待补充关系"
-    ENTITY_B {
-        string id PK
-        string status
+    interview_session ||--o{ question_bank : "收藏"
+    question_bank {
+        bigint id PK
+        string user_id
+        string session_id FK
+        text question
+        string category
+        text user_answer
+        int ai_score
+        text ai_feedback
+        text reference_answer
+        text notes
+        jsonb tags
+        timestamp created_at
+        timestamp updated_at
     }
-    ENTITY_A {
-        string id PK
+    question_bank_tags {
+        bigint id PK
+        string user_id
         string name
+        string color
+        boolean is_preset
+        int sort_order
+        timestamp created_at
     }
 ```
 
-> 上图仅为结构占位；具体实体名、字段名和关系类型须由项目证据替换。
+> 上图及以下表结构来源于 PRD-面试问题收藏与题库管理.md，导入日期：2026-08-07
 
 ---
 
-## 四、表级补充模板
+## 四、表级补充
 
 | 表/实体 | 数据域 | 主键 | 关键字段 | 业务含义 | 证据 |
 |---------|--------|------|----------|----------|------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 待补充 | DDL/.bo/DAO/接口 |
+| question_bank | 题库 | id | user_id, session_id, question, category, tags(JSONB) | 收藏的面试题目，含题目原文、用户答案、AI评分、反馈、参考答案、标签和笔记 | PRD-面试问题收藏与题库管理.md §6.1 |
+| question_bank_tags | 题库 | id | user_id, name, color, is_preset | 用户自定义标签，支持预设标签（待复习/已掌握/重点/易错）和自定义标签 | PRD-面试问题收藏与题库管理.md §6.2 |
 
 ---
 

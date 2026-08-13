@@ -29,8 +29,15 @@
 | 面试-知识库关联 | InterviewSessionKnowledgeBase | 面试会话与知识库的多对多关联关系，记录一个面试选择了哪些知识库 |
 | 知识库关联ID列表 | knowledgeBaseIds | 面试会话关联的知识库ID列表（JSON数组字符串），出题和评估阶段用于RAG检索 |
 | RAG降级标记 | knowledgeBaseDegraded | 出题/评估阶段因RAG检索失败而降级为纯LLM模式的标记，出题阶段对用户可见，评估阶段透明 |
+| 题库 | Question Bank | 用户收藏的面试题目集合，支持标签分类、笔记和复用出题 |
+| 题库题目 | Question Bank Item | 从面试中收藏的单道题目，包含题目原文、用户答案、AI评分、反馈、参考答案、标签和笔记 |
+| 题库标签 | Question Bank Tag | 用户为题库题目添加的自定义标签，支持预设标签（待复习/已掌握/重点/易错）和自定义标签 |
+| 个人笔记 | Question Note | 用户为收藏题目添加的个人笔记，支持 Markdown 格式，仅用户自己可见 |
+| 混合出题 | Hybrid Question Generation | 面试出题时按比例混合"题库题目 + LLM 新题"的出题模式 |
+| 从题库出题 | Question Bank Mode | 面试出题时仅从用户收藏的题库中随机抽取题目的出题模式 |
 
 <!-- 来源：harvest-2026-07-22.md，导入日期：2026-07-22 -->
+<!-- 来源：PRD-面试问题收藏与题库管理.md，导入日期：2026-08-07 -->
 
 ## 二、核心领域术语
 
@@ -46,6 +53,10 @@
 | 会话缓存 | Session Cache | 基于 Redis 的面试会话状态缓存 |
 | 异步评估 | Async Evaluation | 通过 Redis Stream 异步处理面试评估，避免阻塞用户 |
 | 限流 | Rate Limiting | 基于 AOP 注解的接口调用频率限制 |
+| 题库 | Question Bank | 用户收藏的面试题目集合，支持标签分类、笔记和复用出题 |
+| 收藏 | Bookmark / Collect | 用户在面试中或面试后将题目保存到个人题库的操作 |
+| 题库标签 | Question Bank Tag | 用户为题库题目添加的分类标记，支持预设（待复习/已掌握/重点/易错）和自定义标签 |
+| 混合出题 | Hybrid Question Generation | 面试出题时按比例混合"题库题目 + LLM 新题"的出题模式 |
 
 ---
 

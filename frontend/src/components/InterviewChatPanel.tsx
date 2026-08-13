@@ -4,6 +4,7 @@ import {Virtuoso, type VirtuosoHandle} from 'react-virtuoso';
 import type {InterviewQuestion, InterviewSession} from '../types/interview';
 import {Send} from 'lucide-react';
 import InterviewMessageBubble from './InterviewMessageBubble';
+import CollectButton from './CollectButton';
 
 interface Message {
   type: 'interviewer' | 'user';
@@ -59,9 +60,17 @@ export default function InterviewChatPanel({
         <div
             className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-4 shadow-sm dark:shadow-slate-900/50 border border-slate-100 dark:border-slate-700">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-            题目 {currentQuestion ? currentQuestion.questionIndex + 1 : 0} / {session.totalQuestions}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              题目 {currentQuestion ? currentQuestion.questionIndex + 1 : 0} / {session.totalQuestions}
+            </span>
+            {currentQuestion && (
+              <CollectButton
+                sessionId={session.sessionId}
+                questionIndex={currentQuestion.questionIndex}
+              />
+            )}
+          </div>
             <span className="text-sm text-slate-500 dark:text-slate-400">
             {Math.round(progress)}%
           </span>

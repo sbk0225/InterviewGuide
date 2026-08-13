@@ -3,6 +3,7 @@ import {AnimatePresence, motion} from 'framer-motion';
 import {getScoreColor} from '../utils/score';
 import {Database} from 'lucide-react';
 import type {InterviewDetail} from '../api/history';
+import CollectButton from './CollectButton';
 
 interface InterviewDetailPanelProps {
   interview: InterviewDetail;
@@ -77,6 +78,7 @@ export default function InterviewDetailPanel({ interview }: InterviewDetailPanel
       {/* 问答记录详情 */}
         <QuestionsSection
         answers={interview.answers || []}
+        sessionId={interview.sessionId}
         expandedQuestions={expandedQuestions}
         toggleQuestion={toggleQuestion}
       />
@@ -251,10 +253,12 @@ function KnowledgeBaseSection({
 // 问答部分组件
 function QuestionsSection({
   answers,
+  sessionId,
   expandedQuestions,
   toggleQuestion
 }: {
   answers: any[];
+  sessionId: string;
   expandedQuestions: Set<number>;
   toggleQuestion: (index: number) => void;
 }) {
@@ -273,6 +277,7 @@ function QuestionsSection({
             key={idx}
             answer={answer}
             index={idx}
+            sessionId={sessionId}
             isExpanded={expandedQuestions.has(idx)}
             onToggle={() => toggleQuestion(idx)}
           />
@@ -286,11 +291,13 @@ function QuestionsSection({
 function QuestionCard({
   answer,
   index,
+  sessionId,
   isExpanded,
   onToggle
 }: {
   answer: any;
   index: number;
+  sessionId: string;
   isExpanded: boolean;
   onToggle: () => void;
 }) {
@@ -319,15 +326,21 @@ function QuestionCard({
             得分: {answer.score}
           </span>
         </div>
+        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <CollectButton
+            sessionId={sessionId}
+            questionIndex={answer.questionIndex}
+          />
           <motion.svg
-          className="w-5 h-5 text-slate-400"
-          animate={{ rotate: isExpanded ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-          viewBox="0 0 24 24"
-          fill="none"
-        >
-          <polyline points="6,9 12,15 18,9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        </motion.svg>
+            className="w-5 h-5 text-slate-400"
+            animate={{ rotate: isExpanded ? 180 : 0 }}
+            transition={{ duration: 0.2 }}
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <polyline points="6,9 12,15 18,9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </motion.svg>
+        </div>
       </div>
 
       {/* 问题内容 */}

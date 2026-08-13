@@ -381,3 +381,35 @@ XxxDTO result = converter.convert(response);
 - import：不使用通配符 `*`，每个类单独导入
 - 注释：接口和公共方法使用 Javadoc，内部方法必要时使用行注释
 - 文件头注释：`/* AI Interview Platform - Backend Application */`
+
+---
+
+## 十四、可复用模式（source-reuse）
+
+### 14.1 PostgreSQL `TEXT[]` 标签更新模式（题库模块）
+
+数组标签 CRUD 规范（配 GIN 索引 + `ANY()`/`@>` 查询）：
+
+| 操作 | 模式 | 说明 |
+|------|------|------|
+| 加标签 | `array_append(tags, :tag)`，先 `NOT (:tag = ANY(tags))` 防重 | 添加单个标签 |
+| 删标签 | `array_remove(tags, :tag)` | 从数组移除值 |
+| 重命名/合并 | `array_replace(tags, :oldName, :newName)` | 批量替换 |
+
+来源：QuestionBankTagService（question-bank change，2026-08-13）。
+
+### 14.2 预设标签初始化模式
+
+`@PostConstruct` 启动检查 `is_preset=true` 记录，不存在则插入预设标签（待复习/已掌握/重点/易错），幂等执行。
+
+来源：预设标签初始化逻辑（question-bank change，2026-08-13）。
+
+### 14.3 踩坑：`BusinessException` 取错误码
+
+`BusinessException` 用 Lombok `@Getter`，取错误码用 **`getCode()`** 而非 `getErrorCode()`（后者不存在）。
+
+### 14.4 踩坑：Jackson 3
+
+项目 ObjectMapper 为 **Jackson 3**（`tools.jackson.databind.ObjectMapper`），非 `com.fasterxml.jackson`；测试编写、序列化配置导入时易踩坑。
+
+<!-- 来源：harvest-2026-08-13.md，导入日期：2026-08-13 -->

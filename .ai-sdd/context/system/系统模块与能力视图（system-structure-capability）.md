@@ -15,13 +15,19 @@
 
 | 模块名称 | 英文标识 | 系统层级 | 所属仓库 | 职责范围 | 证据 |
 |---------|---------|---------|---------|---------|------|
-| 待补充 | 待补充 | 触点层/BFF/业务服务/数据/外部系统 | 待补充 | 待补充 | project-profile/源码 |
+| 文字面试 | interview | 业务服务 | `app/` | 模拟面试会话管理、问题生成、回答提交与评估、面试报告 | `app/.../modules/interview/` |
+| 面试排期 | interviewschedule | 业务服务 | `app/` | 面试日程管理、简历解析、排期状态推进 | `app/.../modules/interviewschedule/` |
+| 知识库 | knowledgebase | 业务服务 | `app/` | 知识库文档管理、文档解析与向量化、RAG 检索增强聊天 | `app/.../modules/knowledgebase/` |
+| 简历管理 | resume | 业务服务 | `app/` | 简历上传、解析、评分、历史记录 | `app/.../modules/resume/` |
+| 语音面试 | voiceinterview | 业务服务 | `app/` | 语音面试会话（WebSocket）、ASR 语音识别、TTS 语音合成、语音评估 | `app/.../modules/voiceinterview/` |
+| LLM 提供商管理 | llmprovider | 业务服务 | `app/` | LLM 提供商配置、API Key 加密管理、全局设置 | `app/.../modules/llmprovider/` |
+| 前端应用 | frontend | 触点层 | `frontend/` | 面试管理、排期日历、知识库、简历、语音面试、设置等页面 | `frontend/package.json` |
 
 ### 非本工作区管理的模块
 
 | 模块名称 | 系统层级 | 集成方式 | 职责范围 | 联系/维护方式 |
 |---------|---------|---------|---------|---------------|
-| 待补充 | 外部系统/第三方/平台能力 | CSF/HTTP/MQ/人工配置 | 待补充 | 待补充 |
+| DashScope（阿里云） | 外部系统 | HTTP（Spring AI OpenAI 兼容模式） | 大模型推理、文本嵌入、语音识别、语音合成 | 阿里云 DashScope 平台，API Key 在 `llmprovider` 模块中管理 |
 
 ---
 
@@ -38,11 +44,23 @@
 
 ---
 
-## 三、模块能力清单模板
+## 三、模块能力清单
 
 | 模块 | 能力 | 输入 | 输出 | 依赖 | 数据边界 |
 |------|------|------|------|------|----------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 待补充 | 读/写/同步 |
+| interview | 创建面试会话 | 岗位要求、技能、面试轮次 | 面试会话 ID、首题 | 大模型 | 写 |
+| interview | 提交回答评估 | 题目、用户回答 | 评分、评价、下一题 | 大模型 | 写 |
+| interview | 生成面试报告 | 面试会话 ID | 完整面试报告 | 大模型 | 写 |
+| interviewschedule | 创建排期 | 候选人信息、时间、岗位 | 排期记录 | - | 写 |
+| interviewschedule | 解析简历 | 简历文件（PDF/DOCX/TXT） | 结构化简历信息 | Apache Tika | 读 |
+| knowledgebase | 上传文档 | 文档文件 | 文档记录 | Apache Tika | 写 |
+| knowledgebase | 向量化文档 | 文档 ID | 向量嵌入 | 大模型嵌入、pgvector | 写 |
+| knowledgebase | RAG 聊天 | 用户问题、知识库 ID | 检索增强回答 | 大模型、pgvector | 读 |
+| resume | 上传简历 | 简历文件 | 简历记录 | - | 写 |
+| resume | 简历评分 | 简历 ID、岗位要求 | 评分结果 | 大模型 | 写 |
+| voiceinterview | 创建语音会话 | 岗位、语言 | 会话 ID | 大模型、ASR/TTS | 写 |
+| voiceinterview | 实时语音对话 | 音频流（WebSocket） | 语音回答、评估 | ASR、大模型、TTS | 写 |
+| llmprovider | 配置 LLM 提供商 | 提供商信息、API Key | 提供商记录 | - | 写 |
 
 填充时注意：
 
@@ -55,9 +73,14 @@
 
 ## 四、后端中心职责摘要
 
-| 中心/模块 | 仓库 | 职责摘要 | 典型能力 | 数据访问边界 |
-|----------|------|----------|----------|--------------|
-| 待补充 | 待补充 | 待补充 | 待补充 | 主责写入/只读/同步 |
+| 模块 | 仓库 | 职责摘要 | 典型能力 | 数据访问边界 |
+|------|------|----------|----------|--------------|
+| interview | `app/` | 文字面试全流程管理 | 创建会话、提交回答、评估、报告 | 主责写入 |
+| interviewschedule | `app/` | 面试排期与简历解析 | 创建排期、解析简历 | 主责写入 |
+| knowledgebase | `app/` | 知识库文档管理与 RAG | 文档上传、向量化、检索聊天 | 主责写入 |
+| resume | `app/` | 简历管理 | 上传、解析、评分 | 主责写入 |
+| voiceinterview | `app/` | 语音面试 | 实时对话、语音评估 | 主责写入 |
+| llmprovider | `app/` | LLM 提供商配置 | 增删改查、加密存储 | 主责写入 |
 
 ---
 
@@ -65,15 +88,20 @@
 
 | 调用方 | 被调用方 | 调用方式 | 用途 | 证据 |
 |--------|----------|----------|------|------|
-| 待补充 | 待补充 | CSF/HTTP/MQ/本地调用 | 待补充 | GitNexus/API/配置 |
+| 前端（React） | 后端 Controller | HTTP REST API | 所有业务功能调用 | `frontend/src/`, `app/.../controller/` |
+| 前端（React） | 后端 WebSocket Handler | WebSocket | 语音面试实时通信 | `app/.../voiceinterview/handler/` |
+| 后端 Service | DashScope 大模型 | HTTP（Spring AI） | 面试问题生成、评估、嵌入 | `app/.../common/ai/` |
+| 后端 Service | PostgreSQL | JDBC（JPA） | 业务数据持久化 | `app/.../modules/*/repository/` |
+| 后端 Service | Redis | Spring Data Redis | 面试会话缓存 | `app/.../common/redis/` |
+| 后端 Service | RustFS/S3 | AWS S3 SDK | 文件存储 | `app/.../infrastructure/file/` |
 
 ### 中间件依赖
 
 | 中间件 | 用途 | 使用方 | 配置来源 |
 |--------|------|--------|----------|
-| 缓存 | 参数、token、会话或热点数据 | 待补充 | 配置/代码 |
-| 消息 | 异步通知、状态同步或补偿 | 待补充 | MQ 配置/代码 |
-| 数据库 | 业务数据、配置、流水和日志 | 待补充 | datasource/DB 字典 |
+| Redis | 面试会话缓存、通用缓存、异步任务状态 | 各模块 Service | `app/.../common/config/`, `application.yml` |
+| PostgreSQL | 业务数据存储、向量数据存储 | 各模块 Repository | `app/.../common/config/`, `application.yml` |
+| pgvector | 向量相似度搜索（知识库 RAG） | knowledgebase 模块 | 数据库扩展，通过 JPA 使用 |
 
 ---
 

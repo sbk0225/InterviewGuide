@@ -15,10 +15,10 @@
 
 | 维度 | 说明 |
 |------|------|
-| 业务定位 | 目标工作区承载的业务域、渠道或系统能力 |
-| 技术定位 | 前端、BFF/PSV、BSV、后台任务、数据层或多仓组合 |
-| 集成定位 | 上游调用方、下游系统、消息、网关和外部平台 |
-| 数据定位 | 主数据、交易数据、配置数据和日志数据的归属 |
+| 业务定位 | AI 智能面试官平台，提供模拟面试、简历评估、知识库问答、语音面试等能力 |
+| 技术定位 | 前端（React）+ 后端（Spring Boot 单体应用），WebSocket 实时通信 |
+| 集成定位 | 前端通过 HTTP REST API 调用后端；后端通过 Spring AI 调用 DashScope（阿里云）大模型服务 |
+| 数据定位 | 主数据：面试会话、简历、知识库文档；向量数据：知识库嵌入向量；配置数据：LLM 提供商配置、系统设置 |
 
 ---
 
@@ -26,11 +26,13 @@
 
 | 层级 | 技术 | 版本 | 证据来源 |
 |------|------|------|----------|
-| 前端 | 待补充 | 待补充 | package.json/构建脚本 |
-| BFF/PSV | 待补充 | 待补充 | 源码/服务注册 |
-| BSV | 待补充 | 待补充 | 源码/构建脚本 |
-| 数据层 | 待补充 | 待补充 | DB 字典/.bo/配置 |
-| 后台任务 | 待补充 | 待补充 | 调度/Task/Job 配置 |
+| 前端 | React + TypeScript + Vite + Tailwind CSS | React 18, Vite 5, Tailwind 4 | `frontend/package.json` |
+| 后端（Controller/Service） | Java + Spring Boot + Gradle | Java 21, Spring Boot 4.0 | `app/build.gradle` |
+| 数据层 | PostgreSQL + pgvector + Spring Data JPA | - | `app/build.gradle` |
+| 缓存 | Redis | - | `app/build.gradle` |
+| AI 集成 | Spring AI 2.0 + DashScope（OpenAI 兼容） | Spring AI 2.0 | `app/build.gradle` |
+| 文件存储 | RustFS/S3 | - | `app/build.gradle` |
+| 文档解析 | Apache Tika | - | `app/build.gradle` |
 
 ---
 
@@ -38,64 +40,59 @@
 
 | 子系统 | 类型 | 仓库路径 | 语言/框架 | 系统层级 | 说明 |
 |--------|------|---------|----------|---------|------|
-| 待补充 | frontend / bff / bsv / task / data / external | 待补充 | 待补充 | 待补充 | 待补充 |
+| 前端应用 | frontend | `frontend/` | React 18, TypeScript, Vite 5 | 触点层 | 面试管理、排期、知识库、简历、语音面试等页面 |
+| 后端服务 | bsv（单体） | `app/` | Java 21, Spring Boot 4.0, Gradle | 业务服务层 | 提供 REST API 和 WebSocket，承载所有业务逻辑 |
 
 ---
 
-## 四、分层架构（占位）
+## 四、分层架构
 
 ```mermaid
 graph TD
     subgraph CHANNELS["触点层"]
-        WEB["前端应用"]
+        WEB["前端应用（React）"]
     end
 
-    subgraph BFF["页面服务层"]
-        GATEWAY["网关/HTTP 入口"]
-        PAGE_SERVICE["BFF/PSV"]
-    end
-
-    subgraph BIZ["业务服务层"]
-        BIZ_A["业务中心 A"]
-        BIZ_B["业务中心 B"]
-        SHARED["共享能力"]
-        ASYNC["后台任务/调度"]
+    subgraph BIZ["业务服务层（单体后端）"]
+        CTRL["Controller（REST API / WebSocket）"]
+        SVC["Service（业务逻辑）"]
+        REPO["Repository（JPA 数据访问）"]
+        WS["WebSocket Handler"]
+        SCHED["@Scheduled 后台任务"]
     end
 
     subgraph INTEGRATION["外部集成层"]
-        EXT["外部系统"]
-        MQ["消息/MQ"]
+        AI["DashScope / 阿里云大模型"]
+        FS["RustFS / S3 文件存储"]
     end
 
     subgraph DATA["数据层"]
-        DB_A["数据源 A"]
-        DB_B["数据源 B"]
-        DB_CFG["配置数据"]
-        DB_LOG["日志/审计"]
+        PG["PostgreSQL + pgvector"]
+        CACHE["Redis 缓存"]
     end
 
-    WEB --> GATEWAY
-    GATEWAY --> PAGE_SERVICE
-    PAGE_SERVICE --> BIZ_A
-    PAGE_SERVICE --> BIZ_B
-    BIZ_A --> SHARED
-    BIZ_A --> DB_A
-    BIZ_B --> DB_B
-    BIZ_A --> ASYNC
-    ASYNC --> MQ
-    ASYNC --> EXT
-    BIZ_A --> DB_LOG
+    WEB --> CTRL
+    WEB --> WS
+    CTRL --> SVC
+    WS --> SVC
+    SVC --> REPO
+    SVC --> SCHED
+    SVC --> AI
+    SVC --> FS
+    REPO --> PG
+    SVC --> CACHE
 ```
 
-> 上图仅为分层占位；具体模块名、仓库名和调用关系须由 project-profile 与代码证据替换。
+> 本项目为单体架构，后端无独立 BFF/PSV 层，Controller 直接承接前端请求并调用 Service 处理业务逻辑。
 
 ---
 
-## 五、部署拓扑补充模板
+## 五、部署拓扑
 
 | 节点/服务 | 部署方式 | 依赖 | 扩缩容/容灾 | 证据 |
 |-----------|----------|------|-------------|------|
-| 待补充 | 单体/集群/容器/批处理 | 待补充 | 待补充 | 部署文档/配置 |
+| 后端服务 | 单体/容器 | PostgreSQL, Redis, RustFS/S3, DashScope API | 水平扩展（无状态），数据库为主从 | `app/build.gradle`, `application.yml` |
+| 前端应用 | 静态站点/CDN | 后端 API | 静态资源 CDN 分发 | `frontend/package.json`, `vite.config.ts` |
 
 ---
 

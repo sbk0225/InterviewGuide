@@ -6,6 +6,7 @@ import { getSkillIcon } from '../utils/skillIcons';
 
 export type InterviewMode = 'text' | 'voice';
 export type Difficulty = 'junior' | 'mid' | 'senior';
+export type QuestionMode = 'llm_only' | 'from_bank' | 'hybrid';
 
 export const DIFFICULTY_OPTIONS: { value: Difficulty; label: string; desc: string }[] = [
   { value: 'junior', label: '校招', desc: '0-1 年' },
@@ -64,6 +65,8 @@ export function useInterviewConfig(options?: {
   const [knowledgeBases, setKnowledgeBases] = useState<KnowledgeBaseItem[]>([]);
   const [loadingKnowledgeBases, setLoadingKnowledgeBases] = useState(false);
   const [kbSearchKeyword, setKbSearchKeyword] = useState('');
+  const [questionMode, setQuestionMode] = useState<QuestionMode>('llm_only');
+  const [hybridRatio, setHybridRatio] = useState(50);
 
   const isCustomSkill = skillId === CUSTOM_SKILL_ID;
   const jdNeedsReparse = parsedCustomJdText.length > 0 && customJdText !== parsedCustomJdText;
@@ -159,6 +162,8 @@ export function useInterviewConfig(options?: {
     knowledgeBases,
     loadingKnowledgeBases,
     kbSearchKeyword, setKbSearchKeyword,
+    questionMode, setQuestionMode,
+    hybridRatio, setHybridRatio,
     // Actions
     loadSkills,
     loadResumes,

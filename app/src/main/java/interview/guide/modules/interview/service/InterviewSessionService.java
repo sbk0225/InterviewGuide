@@ -84,18 +84,56 @@ public class InterviewSessionService {
         List<HistoricalQuestion> historicalQuestions =
             persistenceService.getHistoricalQuestions(skillId, request.resumeId());
 
-        // 基于 Skill 生成面试问题（传入知识库ID列表）
-        List<InterviewQuestionDTO> questions = questionService.generateQuestionsBySkill(
-            request.llmProvider(),
-            skillId,
-            difficulty,
-            request.resumeText(),
-            request.questionCount(),
-            historicalQuestions,
-            request.customCategories(),
-            request.jdText(),
-            request.knowledgeBaseIds()
-        );
+        // 出题模式路由
+        String questionMode = request.questionMode() != null ? request.questionMode() : InterviewDefaults.QUESTION_MODE;
+        int hybridRatio = request.hybridRatio() != null ? request.hybridRatio() : InterviewDefaults.HYBRID_RATIO;
+
+        List<InterviewQuestionDTO> questions;
+        switch (questionMode) {
+            case "from_bank" -> {
+                log.info("从题库出题: userId={}, skillId={}, count={}",
+                    InterviewDefaults.SYSTEM_USER_ID, skillId, request.questionCount());
+                questions = questionService.generateQuestionsFromBank(
+                    InterviewDefaults.SYSTEM_USER_ID,
+                    skillId,
+                    difficulty,
+                    request.questionCount(),
+                    null,
+                    null
+                );
+            }
+            case "hybrid" -> {
+                log.info("混合出题: userId={}, skillId={}, count={}, hybridRatio={}%",
+                    InterviewDefaults.SYSTEM_USER_ID, skillId, request.questionCount(), hybridRatio);
+                questions = questionService.generateHybridQuestions(
+                    InterviewDefaults.SYSTEM_USER_ID,
+                    request.llmProvider(),
+                    skillId,
+                    difficulty,
+                    request.resumeText(),
+                    request.questionCount(),
+                    historicalQuestions,
+                    request.customCategories(),
+                    request.jdText(),
+                    request.knowledgeBaseIds(),
+                    hybridRatio
+                );
+            }
+            default -> {
+                log.info("LLM 出题: skillId={}, count={}", skillId, request.questionCount());
+                questions = questionService.generateQuestionsBySkill(
+                    request.llmProvider(),
+                    skillId,
+                    difficulty,
+                    request.resumeText(),
+                    request.questionCount(),
+                    historicalQuestions,
+                    request.customCategories(),
+                    request.jdText(),
+                    request.knowledgeBaseIds()
+                );
+            }
+        }
 
         // 计算是否使用了知识库增强
         boolean knowledgeBaseDegraded = request.knowledgeBaseIds() != null && !request.knowledgeBaseIds().isEmpty()

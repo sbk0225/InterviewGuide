@@ -65,10 +65,62 @@
 
 ---
 
+## D4：题库独立表存储 — 不复用 `interview_session` JSONB
+
+| 维度 | 内容 |
+|------|------|
+| **上下文** | 面试问题收藏与题库管理，需要存储用户收藏的题目及标签 |
+| **决策** | 题库独立存 `question_bank` 表，不复用 `interview_session` JSONB |
+| **理由** | 题库生命周期独立于会话、多维筛选（标签/题型/评分）需结构化查询、级联删除可精确控制 |
+| **影响** | 新增 `question_bank`、`question_bank_tags` 两表及 DDL（design.md §10） |
+| **来源** | design.md §3 D1 |
+
+---
+
+## D5：独立出题方法 — 不从 `generateQuestionsBySkill()` 内部分支
+
+| 维度 | 内容 |
+|------|------|
+| **上下文** | 支持从题库出题（FROM_BANK）和混合出题（HYBRID）两种新模式 |
+| **决策** | 在 `InterviewQuestionService` 新增 `generateQuestionsFromBank()` / `generateHybridQuestions()`，不从 `generateQuestionsBySkill()` 内部分支 |
+| **理由** | `generateQuestionsBySkill()` 已 9 参数、200+ 行，内部分支会加剧复杂度 |
+| **影响** | 新增两个独立出题方法；`InterviewSessionService.createSession()` 按 `questionMode` 路由 |
+| **来源** | design.md §3 D2 |
+
+---
+
+## D6：标签直存数组 — 不建多对多关联表
+
+| 维度 | 内容 |
+|------|------|
+| **上下文** | 单题标签上限 10，需支持标签的增删改查与批量同步 |
+| **决策** | 标签名直存 `question_bank.tags TEXT[]`（PostgreSQL 数组，配 GIN 索引），不建多对多关联表 |
+| **理由** | 单题标签上限 10、数组查询性能足够，避免关联表带来的复杂度 |
+| **否决方案** | 多对多关联表 — 拒绝原因：标签数少且有限，数组方案更简洁 |
+| **影响** | `TEXT[]` 数组类型，用 `array_append`/`array_remove`/`array_replace` 批量更新 |
+| **来源** | design.md §3 D3 |
+
+---
+
+## D7：MD5 幂等键 — 避免长文本索引
+
+| 维度 | 内容 |
+|------|------|
+| **上下文** | 需保证同题重复收藏幂等 |
+| **决策** | 用 `question_md5`（题目原文 MD5 哈希）做唯一键，`(user_id, session_id, question_md5)` 唯一约束，行为等效幂等（Service 先查后更新） |
+| **理由** | 避免长文本直接建索引；MD5 兼顾唯一性与查询性能 |
+| **否决方案** | "先查后插" 无唯一键 — 拒绝原因：并发场景存在竞态 |
+| **影响** | `question_bank` 唯一约束 `(user_id, session_id, question_md5)` |
+| **来源** | design.md §3 D4 |
+
+---
+
 ## 变更记录
 
 | 日期 | 决策 | 说明 |
 |------|------|------|
 | 2026-07-22 | D1, D2, D3, D3B | 初始记录，来源：rag-enhanced-interview change design.md |
+| 2026-08-13 | D4, D5, D6, D7 | 追加记录，来源：question-bank change design.md §3 |
 
 <!-- 来源：harvest-2026-07-22.md，导入日期：2026-07-22 -->
+<!-- 来源：harvest-2026-08-13.md，导入日期：2026-08-13 -->

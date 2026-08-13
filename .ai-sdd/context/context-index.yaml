@@ -161,6 +161,17 @@
   stage: [proposal, specs, design]
   load_policy: stage-start
 
+- path: system/architecture/
+  summary: "架构扫描视角文档索引（README）及 8 个全景视角文档（整体架构、模块能力、入口路由、请求生命周期、数据归属、依赖关系、外部集成、前端页面）"
+  scope: all
+  stage: [design, tasks, apply]
+  load_policy: on-demand
+  triggers:
+    - "需要理解系统架构全景、模块划分、调用链路、依赖关系或外部集成"
+    - "设计涉及前端到后端的请求路径、数据归属、路由映射或页面树"
+    - "需要确认跨仓库交互、网关代理、通信协议或外部系统集成方式"
+    - "需要查证架构决策证据、节点来源或关系置信度"
+
 - path: system/核心业务分层模型（core-layered-model）.md
   summary: "后端双栈分层架构模型（BSV + PSV）和跨栈调用规则"
   scope: backend
@@ -206,24 +217,25 @@
     - "需要探索现有组件、枚举、配置闭环或动态组件模式"
     - "涉及 AppFrame2、BO/Engine/DAO、.bo datasource、CenterFactory、defaults.xml 数据源映射或新增 DAO 访问表"
 
-- path: system/系统接口目录（api-catalog）/
-  summary: "BFF 页面服务层现有接口清单；先读 README/summary，再按业务模块加载"
-  scope: [backend, frontend-h5, frontend-pc]
+- path: system/api-catalog/
+  summary: "后端服务 REST API 目录；先读 README/summary 概览，再按模块候选下钻"
+  scope: [backend, frontend, all]
   stage: [design, tasks, apply]
   load_policy: on-demand
   triggers:
-    - "需要寻找 BFF/页面服务层可复用接口、serviceCode 或页面接口清单"
-    - "前端/PSV 设计涉及接口复用、新增接口或接口出入参契约"
+    - "需要寻找后端可复用 API、接口方法、Controller 或 Service 候选"
+    - "前端设计涉及接口复用、新增接口或接口出入参契约"
+    - "需要确认某个模块有哪些 Controller 和 Service 接口"
 
 - path: system/api-drilldown/
-  summary: "API 方法级下钻资料库；可先读总 README/层级 README 发现候选，具体方法文档必须按候选再加载"
-  scope: [backend, frontend-h5, frontend-pc]
+  summary: "API 方法级下钻目录；本项目实际架构为 Controller→Service 两层，匹配 api-catalog 模块分组"
+  scope: [backend, frontend, all]
   stage: [design, tasks, apply]
   load_policy: on-demand
   triggers:
-    - "需要探索可复用 API、枚举、接口规格、方法签名或调用约束"
-    - "还不知道关键词但需要枚举某层 API 候选时，先读 README/L2 索引"
+    - "需要探索可复用 API 方法的具体签名、入参、出参或调用链"
     - "编码前需要确认具体 API 入参、出参、异常、调用示例"
+    - "已有候选接口后需要方法级文档确认"
 
 # 工程规范
 

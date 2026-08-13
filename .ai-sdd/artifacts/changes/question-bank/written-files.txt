@@ -1,0 +1,37 @@
+# written-files.txt — question-bank change
+# Generated for Phase 6 artifact collection
+# Format: status path
+
+A app/src/main/java/interview/guide/modules/questionbank/entity/QuestionBankEntity.java
+A app/src/main/java/interview/guide/modules/questionbank/entity/QuestionBankTagEntity.java
+A app/src/main/java/interview/guide/modules/questionbank/repository/QuestionBankRepository.java
+A app/src/main/java/interview/guide/modules/questionbank/repository/QuestionBankTagRepository.java
+A app/src/main/java/interview/guide/modules/questionbank/model/CollectQuestionRequest.java
+A app/src/main/java/interview/guide/modules/questionbank/model/QuestionBankDTO.java
+A app/src/main/java/interview/guide/modules/questionbank/model/QuestionBankTagDTO.java
+A app/src/main/java/interview/guide/modules/questionbank/model/TagActionRequest.java
+A app/src/main/java/interview/guide/modules/questionbank/model/UpdateNoteRequest.java
+A app/src/main/java/interview/guide/modules/questionbank/service/QuestionBankService.java
+A app/src/main/java/interview/guide/modules/questionbank/service/QuestionBankTagService.java
+A app/src/main/java/interview/guide/modules/questionbank/service/QuestionBankNoteService.java
+A app/src/main/java/interview/guide/modules/questionbank/QuestionBankController.java
+A frontend/src/api/questionBank.ts
+A frontend/src/components/CollectButton.tsx
+A frontend/src/components/NoteEditor.tsx
+A frontend/src/components/QuestionDetailModal.tsx
+A frontend/src/components/TagManageModal.tsx
+A frontend/src/pages/QuestionBankPage.tsx
+A frontend/src/types/questionBank.ts
+M app/src/main/java/interview/guide/common/constant/CommonConstants.java
+M app/src/main/java/interview/guide/modules/interview/model/CreateInterviewRequest.java
+M app/src/main/java/interview/guide/modules/interview/service/InterviewQuestionService.java
+M app/src/main/java/interview/guide/modules/interview/service/InterviewSessionService.java
+M frontend/src/App.tsx
+M frontend/src/components/InterviewChatPanel.tsx
+M frontend/src/components/InterviewDetailPanel.tsx
+M frontend/src/components/Layout.tsx
+M frontend/src/components/UnifiedInterviewModal.tsx
+M frontend/src/constants/routes.ts
+M frontend/src/hooks/useInterviewConfig.ts
+M frontend/src/pages/InterviewHistoryPage.tsx
+M frontend/src/pages/SettingsPage.tsx

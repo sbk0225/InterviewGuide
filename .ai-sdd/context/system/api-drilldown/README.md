@@ -7,33 +7,30 @@
 -->
 # API Drilldown 总索引与使用指南
 
-> 目录说明：本目录用于沉淀 API 方法级下钻资料。模板只定义层级和使用规则，不预置任何真实接口；初始化后应由代码扫描、GitNexus/API Registry 或人工维护填充。
+> 目录说明：本目录用于沉淀 API 方法级下钻资料。本项目实际架构为两层：Controller（网关层）→ Service（业务逻辑层），
+> 与模板的 BSV/PSV 多层架构不同。以下层级目录为模板保留，实际使用时按模块组织方法文档。
 
 ## 文件清单与加载策略
 
 | 层级 | 主要定位 | 入口 README |
 |------|----------|-------------|
-| BSV-SV | 业务服务层内部 SV 接口 | [BSV-SV/README.md](BSV-SV/README.md) |
-| BSV-CSF | 业务服务层对外 CSF/CSV/ESB 门面接口 | [BSV-CSF/README.md](BSV-CSF/README.md) |
-| PSV-CSF | 页面服务层对外 CSF/CSV 门面接口 | [PSV-CSF/README.md](PSV-CSF/README.md) |
-| PSV-SV | 页面服务层内部 Service/SV 接口 | [PSV-SV/README.md](PSV-SV/README.md) |
+| 控制器层（Controller） | REST API 入口，所有 HTTP 接口在此定义 | 见 [api-catalog](../api-catalog/概览与查询指南（summary）.md) |
+| 服务层（Service） | 业务逻辑实现，被 Controller 调用 | 同上方 |
 
 ## 如何做 API 复用决策
 
-1. 先确定调用边界：前端优先看 PSV-CSF，页面服务内部编排看 PSV-SV，业务中心能力看 BSV-CSF/BSV-SV。
-2. 先读层级 README 的接口发现索引，定位候选接口。
-3. 命中候选后，再打开具体方法文档确认签名、入参、出参、副作用、路由维度和调用链。
-4. 候选 API 超过 2 个时，优先选择已有门面暴露、入参最贴近需求、副作用最小的接口。
+1. 先确定调用边界：前端通过 HTTP 调用 Controller 层接口。
+2. 先读 [api-catalog](../api-catalog/概览与查询指南（summary）.md) 的模块分组，定位候选接口。
+3. 命中候选后，再打开具体方法文档确认签名、入参、出参、副作用和调用链。
+4. 候选 API 超过 2 个时，优先选择入参最贴近需求、副作用最小的接口。
 
 ## 文档规范约定
 
 方法文档路径统一为：
 
 ```text
-{层级目录}/{接口FQCN}/{方法名}.md
+{模块名}/{接口FQCN}/{方法名}.md
 ```
-
-层级 README 用于发现候选接口；方法级事实必须以源码、API Registry、GitNexus 或方法文档证据为准。
 
 ## 延迟加载建议
 

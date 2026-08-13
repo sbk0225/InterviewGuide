@@ -32,5 +32,13 @@ public record CreateInterviewRequest(
 
     String jdText,                         // JD 原文（自定义面试时作为出题依据）
 
-    List<Long> knowledgeBaseIds            // 关联知识库ID列表（可选，为空时不使用RAG增强）
+    List<Long> knowledgeBaseIds,           // 关联知识库ID列表（可选，为空时不使用RAG增强）
+
+    // ========== 题库出题模式（新增） ==========
+
+    String questionMode,                   // 出题模式: llm_only / from_bank / hybrid，默认 llm_only
+
+    @Min(value = 0, message = "混合比例最小0%")
+    @Max(value = 100, message = "混合比例最大100%")
+    Integer hybridRatio                     // 混合出题时题库题占比(0-100)，默认50，仅 hybrid 模式生效
 ) {}

@@ -11,6 +11,7 @@ import {getTemplateName} from '../utils/voiceInterview';
 import DeleteConfirmDialog from '../components/DeleteConfirmDialog';
 import {
   AlertCircle,
+  BookmarkCheck,
   CheckCircle,
   ChevronRight,
   Clock,
@@ -384,11 +385,19 @@ export default function InterviewHistoryPage({ onBack: _onBack, onViewInterview,
           </motion.p>
         </div>
 
-        <motion.div
-          className="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 min-w-[280px] focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100 dark:focus-within:ring-primary-900/30 transition-all"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-        >
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/question-bank')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-sm font-medium"
+          >
+            <BookmarkCheck className="w-4 h-4" />
+            我的题库
+          </button>
+          <motion.div
+            className="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 min-w-[280px] focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100 dark:focus-within:ring-primary-900/30 transition-all"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
           <Search className="w-5 h-5 text-slate-400" />
           <input
             type="text"
@@ -399,6 +408,7 @@ export default function InterviewHistoryPage({ onBack: _onBack, onViewInterview,
           />
         </motion.div>
       </div>
+    </div>
 
       {/* Stats */}
       {stats && (

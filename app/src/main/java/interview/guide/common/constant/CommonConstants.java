@@ -38,6 +38,9 @@ public final class CommonConstants {
     public static final class InterviewDefaults {
         public static final String SKILL_ID = "java-backend";
         public static final String DIFFICULTY = "mid";
+        public static final String QUESTION_MODE = "llm_only";
+        public static final int HYBRID_RATIO = 50;
+        public static final Long SYSTEM_USER_ID = 0L;
 
         private InterviewDefaults() {}
     }

@@ -11,6 +11,8 @@ import interview.guide.common.exception.ErrorCode;
 import interview.guide.modules.interview.model.HistoricalQuestion;
 import interview.guide.modules.interview.model.InterviewQuestionDTO;
 import interview.guide.modules.interview.skill.InterviewSkillService;
+import interview.guide.modules.questionbank.entity.QuestionBankEntity;
+import interview.guide.modules.questionbank.repository.QuestionBankRepository;
 import interview.guide.modules.interview.skill.InterviewSkillService.CategoryDTO;
 import interview.guide.modules.interview.skill.InterviewSkillService.SkillDTO;
 import interview.guide.modules.interview.skill.InterviewSkillService.SkillCategoryDTO;
@@ -85,6 +87,7 @@ public class InterviewQuestionService {
     private final PromptSanitizer promptSanitizer;
     private final KnowledgeBaseVectorService knowledgeBaseVectorService;
     private final RagSearchProperties ragSearchProperties;
+    private final QuestionBankRepository questionBankRepository;
     private final ExecutorService questionExecutor;
     private final int followUpCount;
 
@@ -101,13 +104,15 @@ public class InterviewQuestionService {
             LlmProviderRegistry llmProviderRegistry,
             PromptSanitizer promptSanitizer,
             KnowledgeBaseVectorService knowledgeBaseVectorService,
-            RagSearchProperties ragSearchProperties) throws IOException {
+            RagSearchProperties ragSearchProperties,
+            QuestionBankRepository questionBankRepository) throws IOException {
         this.structuredOutputInvoker = structuredOutputInvoker;
         this.skillService = skillService;
         this.llmProviderRegistry = llmProviderRegistry;
         this.promptSanitizer = promptSanitizer;
         this.knowledgeBaseVectorService = knowledgeBaseVectorService;
         this.ragSearchProperties = ragSearchProperties;
+        this.questionBankRepository = questionBankRepository;
         this.questionExecutor = Executors.newVirtualThreadPerTaskExecutor();
         this.skillSystemPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionSystemPromptPath());
         this.skillUserPromptTemplate = loadTemplate(resourceLoader, properties.getQuestionUserPromptPath());
@@ -549,5 +554,131 @@ public class InterviewQuestionService {
             return "基于\"" + mainQuestion + "\"，请结合你亲自做过的一个真实场景展开说明。";
         }
         return "基于\"" + mainQuestion + "\"，如果线上出现异常，你会如何定位并给出修复方案？";
+    }
+
+    // ========================================================================
+    // 题库出题方法（新增，用于 question-bank change）
+    // ========================================================================
+
+    /**
+     * 从题库出题
+     * 按收藏时间倒序（近期优先）抽取题目，不足时降级为纯 LLM 出题
+     */
+    public List<InterviewQuestionDTO> generateQuestionsFromBank(
+            Long userId, String skillId, String difficulty, int count,
+            String categoryFilter, List<String> tagFilter) {
+
+        List<QuestionBankEntity> bankQuestions;
+        try {
+            if (categoryFilter != null && !categoryFilter.isBlank()) {
+                bankQuestions = questionBankRepository.findByUserIdAndCategory(
+                    userId, categoryFilter, org.springframework.data.domain.PageRequest.of(0, count)).getContent();
+            } else {
+                bankQuestions = questionBankRepository.findByUserIdOrderByCreatedAtDesc(userId);
+            }
+
+            // 截取前 count 条
+            if (bankQuestions.size() > count) {
+                bankQuestions = bankQuestions.subList(0, count);
+            }
+        } catch (Exception e) {
+            log.warn("从题库查询失败，降级为纯 LLM 出题: {}", e.getMessage());
+            return generateQuestionsBySkill(null, skillId, difficulty, null, count, List.of(), null, null, null);
+        }
+
+        if (bankQuestions.isEmpty()) {
+            log.info("题库无题目，降级为纯 LLM 出题: userId={}, skillId={}", userId, skillId);
+            return generateQuestionsBySkill(null, skillId, difficulty, null, count, List.of(), null, null, null);
+        }
+
+        List<InterviewQuestionDTO> result = new ArrayList<>();
+        for (int i = 0; i < bankQuestions.size(); i++) {
+            QuestionBankEntity q = bankQuestions.get(i);
+            result.add(new InterviewQuestionDTO(
+                i,
+                q.getQuestion(),
+                q.getQuestionType() != null ? q.getQuestionType() : DEFAULT_QUESTION_TYPE,
+                q.getCategory() != null ? q.getCategory() : "",
+                null,  // topicSummary
+                null,  // userAnswer
+                q.getScore(),
+                q.getFeedback(),
+                false, // isFollowUp
+                null,  // parentQuestionIndex
+                false  // knowledgeBaseEnhanced
+            ));
+        }
+
+        log.info("从题库出题成功: userId={}, count={}, actual={}", userId, count, result.size());
+        return result;
+    }
+
+    /**
+     * 混合出题（题库 + LLM 混合）
+     * 题库题数 = questionCount * hybridRatio / 100 向下取整
+     * 不足由 LLM 补齐，两者均 0 则降级纯 LLM
+     */
+    public List<InterviewQuestionDTO> generateHybridQuestions(
+            Long userId, String llmProvider, String skillId, String difficulty,
+            String resumeText, int questionCount, List<HistoricalQuestion> historicalQuestions,
+            List<CategoryDTO> customCategories, String jdText, List<Long> knowledgeBaseIds,
+            int hybridRatio) {
+
+        // 计算题库题数
+        int bankCount = (int) Math.floor((double) questionCount * hybridRatio / 100);
+        bankCount = Math.max(0, Math.min(bankCount, questionCount));
+
+        // 从题库抽取
+        List<InterviewQuestionDTO> bankQuestions = generateQuestionsFromBank(
+            userId, skillId, difficulty, bankCount, null, null);
+
+        int actualBankCount = bankQuestions.size();
+        int llmCount = questionCount - actualBankCount;
+
+        // 两者均 0 则降级纯 LLM
+        if (actualBankCount == 0 && llmCount == 0) {
+            log.info("混合出题：题库和 LLM 均为 0，降级为纯 LLM 出题");
+            return generateQuestionsBySkill(llmProvider, skillId, difficulty, resumeText,
+                questionCount, historicalQuestions, customCategories, jdText, knowledgeBaseIds);
+        }
+
+        // 生成 LLM 题目
+        List<InterviewQuestionDTO> llmQuestions = new ArrayList<>();
+        if (llmCount > 0) {
+            try {
+                llmQuestions = generateQuestionsBySkill(llmProvider, skillId, difficulty, resumeText,
+                    llmCount, historicalQuestions, customCategories, jdText, knowledgeBaseIds);
+            } catch (Exception e) {
+                log.warn("混合出题：LLM 出题失败，仅使用题库题目: {}", e.getMessage());
+            }
+        }
+
+        // 合并：先题库题，再 LLM 题，整体按 score 降序
+        List<InterviewQuestionDTO> merged = new ArrayList<>();
+        merged.addAll(bankQuestions);
+        merged.addAll(llmQuestions);
+
+        // 重新编号
+        List<InterviewQuestionDTO> reindexed = new ArrayList<>();
+        for (int i = 0; i < merged.size(); i++) {
+            InterviewQuestionDTO q = merged.get(i);
+            reindexed.add(new InterviewQuestionDTO(
+                i,
+                q.question(),
+                q.type(),
+                q.category(),
+                q.topicSummary(),
+                q.userAnswer(),
+                q.score(),
+                q.feedback(),
+                q.isFollowUp(),
+                q.parentQuestionIndex(),
+                q.knowledgeBaseEnhanced()
+            ));
+        }
+
+        log.info("混合出题完成: bankCount={}, llmCount={}, total={}, hybridRatio={}%",
+            actualBankCount, llmQuestions.size(), reindexed.size(), hybridRatio);
+        return reindexed;
     }
 }
